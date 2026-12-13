@@ -167,6 +167,7 @@ public final class AppDatabase: Sendable {
                 t.column("updatedAt", .datetime).notNull()
             }
         }
+        registerGroupMigration(&migrator)
         return migrator
     }
 }

@@ -34,43 +34,61 @@ struct MoneyText: View {
     }
 }
 
-/// Inline, auto-dismissing feedback (instead of alerts for routine results, HIG feedback.md).
-struct BannerView: View {
+/// Short feedback as a floating capsule at the bottom (same style as Porthole): material background,
+/// hairline border, soft shadow. Confirmations disappear after a moment; errors stay longer and can be
+/// tapped away. Announced to VoiceOver instead of being focusable (HIG feedback.md: no alerts for
+/// routine results).
+struct ToastView: View {
     let banner: AppModel.Banner
     let dismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: banner.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                .foregroundStyle(banner.isError ? .orange : .green)
-                .accessibilityHidden(true)
+        Label {
             Text(banner.text)
-                .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Schließen", systemImage: "xmark", action: dismiss)
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: banner.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                .foregroundStyle(banner.isError ? AnyShapeStyle(.orange) : AnyShapeStyle(.tint))
         }
-        .padding(12)
-        .background(.regularMaterial, in: .rect(cornerRadius: 14))
-        .padding(.horizontal)
-        .accessibilityElement(children: .combine)
+        .font(.callout.weight(.medium))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.separator))
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+        .frame(maxWidth: 520)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 24)
+        .contentShape(Capsule())
+        .onTapGesture(perform: dismiss)
+        .accessibilityHidden(true) // announced instead
         .task(id: banner.id) {
-            try? await Task.sleep(for: .seconds(banner.isError ? 8 : 4))
+            AccessibilityNotification.Announcement(banner.text).post()
+            // Long enough to read: 1.6 s like Porthole, plus time for longer texts; errors stay longer.
+            let seconds = min(8, max(1.6, Double(banner.text.count) / 18)) + (banner.isError ? 3 : 0)
+            try? await Task.sleep(for: .seconds(seconds))
             dismiss()
         }
     }
 }
 
 extension View {
-    /// Attaches the model's banner to the bottom of a screen.
+    /// Shows the model's toast at the bottom of a screen.
     func banner(_ model: AppModel) -> some View {
-        safeAreaInset(edge: .bottom) {
+        overlay(alignment: .bottom) {
             if let banner = model.banner {
-                BannerView(banner: banner) { model.banner = nil }
+                ToastView(banner: banner) { if model.banner == banner { model.banner = nil } }
+                    .id(banner.id)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.default, value: model.banner)
+        .animation(.snappy, value: model.banner)
+        #if os(iOS)
+        .sensoryFeedback(trigger: model.banner) { _, new in
+            guard let new else { return nil }
+            return new.isError ? .warning : .success
+        }
+        #endif
     }
 }

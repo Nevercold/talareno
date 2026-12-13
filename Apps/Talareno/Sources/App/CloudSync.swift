@@ -35,6 +35,21 @@ final class CloudSync {
             coordinator.onNotice = { [weak self] notice in
                 Task { @MainActor in self?.handle(notice) }
             }
+            #if DEBUG
+            // Schema mode: only create the Development schema, never run the normal sync – a Debug
+            // build shares its local database with the TestFlight build but talks to another environment.
+            if ProcessInfo.processInfo.environment["TALARENO_SEED_SCHEMA"] == "1" {
+                Task {
+                    do {
+                        try await coordinator.seedDevelopmentSchema()
+                        model.show("CloudKit-Schema (Development) angelegt.")
+                    } catch {
+                        model.show("Schema anlegen fehlgeschlagen: \(error.localizedDescription)", isError: true)
+                    }
+                }
+                return
+            }
+            #endif
             try coordinator.start()
             self.coordinator = coordinator
         } catch {

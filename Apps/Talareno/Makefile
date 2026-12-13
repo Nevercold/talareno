@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-.PHONY: project build test icon archive upload distribute status tip-products clean
+.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema clean
 
 # App Store Connect API key (git-ignored): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, EXTERNAL
 -include Config/AppStoreConnect.local.mk
@@ -60,3 +60,9 @@ clean:
 tip-products:
 	@test -n "$(ASC_KEY_ID)" || { echo "tip-products: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
 	@swift scripts/create-tip-products.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID)
+
+## Imports the CloudKit schema into the Development environment (needs `xcrun cktool save-token --type management`).
+## Afterwards deploy it to Production in the CloudKit Console – TestFlight and App Store builds use Production.
+cloudkit-schema:
+	xcrun cktool validate-schema --team-id 7G26R64955 --container-id iCloud.digital.wltr.talareno --environment development --file Config/CloudKitSchema.ckdb
+	xcrun cktool import-schema --team-id 7G26R64955 --container-id iCloud.digital.wltr.talareno --environment development --file Config/CloudKitSchema.ckdb

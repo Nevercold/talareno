@@ -11,6 +11,18 @@ public enum SyncedRecordType: String, CaseIterable, Sendable {
     case budget = "Budget"
     case receipt = "Receipt"
     case savingsGoal = "SavingsGoal"
+    case group = "Group"
+    case groupMember = "GroupMember"
+    case groupExpense = "GroupExpense"
+    case groupSettlement = "GroupSettlement"
+
+    /// Group-scoped records live in the group's shared zone, encrypted with the group key.
+    public var isGroupScoped: Bool {
+        switch self {
+        case .group, .groupMember, .groupExpense, .groupSettlement: true
+        default: false
+        }
+    }
 }
 
 /// Local sync bookkeeping for one record.
@@ -58,6 +70,10 @@ extension AppDatabase {
             case .budget: try Budget.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
             case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
             case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .group: try GroupRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupMember: try GroupMember.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupSettlement: try GroupSettlement.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
             }
         }
     }
@@ -72,6 +88,10 @@ extension AppDatabase {
             case .budget: try Self.syncDecoder.decode(Budget.self, from: json).save(db)
             case .receipt: try Self.syncDecoder.decode(ReceiptRecord.self, from: json).save(db)
             case .savingsGoal: try Self.syncDecoder.decode(SavingsGoal.self, from: json).save(db)
+            case .group: try Self.syncDecoder.decode(GroupRecord.self, from: json).save(db)
+            case .groupMember: try Self.syncDecoder.decode(GroupMember.self, from: json).save(db)
+            case .groupExpense: try Self.syncDecoder.decode(GroupExpense.self, from: json).save(db)
+            case .groupSettlement: try Self.syncDecoder.decode(GroupSettlement.self, from: json).save(db)
             }
             let id = try Self.syncDecoder.decode(IDOnly.self, from: json).id
             try Self.writeState(db, type: type, id: id, state: state)
@@ -88,6 +108,10 @@ extension AppDatabase {
             case .budget: _ = try Budget.deleteOne(db, key: id)
             case .receipt: _ = try ReceiptRecord.deleteOne(db, key: id)
             case .savingsGoal: _ = try SavingsGoal.deleteOne(db, key: id)
+            case .group: _ = try GroupRecord.deleteOne(db, key: id)
+            case .groupMember: _ = try GroupMember.deleteOne(db, key: id)
+            case .groupExpense: _ = try GroupExpense.deleteOne(db, key: id)
+            case .groupSettlement: _ = try GroupSettlement.deleteOne(db, key: id)
             }
             try db.execute(sql: "DELETE FROM syncState WHERE recordType = ? AND recordID = ?", arguments: [type.rawValue, id])
         }
@@ -114,6 +138,10 @@ extension AppDatabase {
             case .budget: try Budget.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
             case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
             case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .group: try GroupRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupMember: try GroupMember.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
+            case .groupSettlement: try GroupSettlement.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
                 }
                 state.needsUpload = current != uploadedJSON && current != nil
             }
@@ -139,6 +167,10 @@ extension AppDatabase {
                 case .budget: Budget.databaseTableName
                 case .receipt: ReceiptRecord.databaseTableName
                 case .savingsGoal: SavingsGoal.databaseTableName
+                case .group: GroupRecord.databaseTableName
+                case .groupMember: GroupMember.databaseTableName
+                case .groupExpense: GroupExpense.databaseTableName
+                case .groupSettlement: GroupSettlement.databaseTableName
                 }
                 try db.execute(sql: """
                     INSERT INTO syncState(recordType, recordID, needsUpload, isDeleted)

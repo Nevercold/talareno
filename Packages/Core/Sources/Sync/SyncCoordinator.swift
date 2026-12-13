@@ -92,6 +92,32 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         engine.state.add(pendingRecordZoneChanges: changes)
     }
 
+    #if DEBUG
+    /// Development only: creates every record type (and the receipt asset field) in the CloudKit
+    /// **Development** schema by saving one dummy record per type into a temporary zone, then deletes
+    /// the zone again. Afterwards deploy the schema to Production in the CloudKit Console.
+    public func seedDevelopmentSchema() async throws {
+        let database = container.privateCloudDatabase
+        let zone = CKRecordZone(zoneName: "SchemaSeed")
+        _ = try await database.modifyRecordZones(saving: [zone], deleting: [])
+        let asset = FileManager.default.temporaryDirectory.appending(path: "schema-seed.bin")
+        try Data([0]).write(to: asset)
+        let records = SyncedRecordType.allCases.map { type in
+            let record = CKRecord(recordType: type.rawValue, recordID: CKRecord.ID(recordName: "seed-\(type.rawValue)", zoneID: zone.zoneID))
+            record.encryptedValues[RecordCodec.payloadKey] = Data([0])
+            record[RecordCodec.versionKey] = RecordCodec.schemaVersion as NSNumber
+            if type == .receipt { record[ReceiptAssets.assetField] = CKAsset(fileURL: asset) }
+            return record
+        }
+        let result = try await database.modifyRecords(saving: records, deleting: [])
+        for (id, outcome) in result.saveResults {
+            if case let .failure(error) = outcome { log.error("Seeding \(id.recordName, privacy: .public) failed: \(error.localizedDescription, privacy: .public)") }
+        }
+        _ = try await database.modifyRecordZones(saving: [], deleting: [zone.zoneID])
+        try? FileManager.default.removeItem(at: asset)
+    }
+    #endif
+
     /// Manual "pull to refresh".
     public func syncNow() async throws {
         guard let engine = lock.withLock({ engine }) else { return }
