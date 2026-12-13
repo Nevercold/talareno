@@ -2,6 +2,7 @@
 
 import AuthenticationServices
 import Banking
+import Storage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -109,12 +110,12 @@ struct EnableBankingSetupView: View {
             } header: {
                 Text("Application-ID")
             } footer: {
-                Text("Nach „Register“ zeigt Enable Banking die ID deiner App. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten.")
+                Text("Nach „Register“ zeigt Enable Banking die ID deiner App. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten. Das gibt der App nur die Erlaubnis; die Umsätze holst du in Schritt 3.")
             }
 
-            Section("3 · Bank verbinden") {
+            Section {
                 Picker("Importieren in", selection: $targetAccountID) {
-                    Text("Bitte wählen").tag(UUID?.none)
+                    Text("Neues Konto").tag(UUID?.none)
                     ForEach(model.accounts) { Text($0.name).tag(UUID?.some($0.id)) }
                 }
                 if banks.isEmpty {
@@ -124,12 +125,15 @@ struct EnableBankingSetupView: View {
                     TextField("Bank suchen", text: $bankFilter)
                     ForEach(banks.filter { bankFilter.isEmpty || $0.name.localizedStandardContains(bankFilter) }.prefix(50), id: \.self) { aspsp in
                         Button(aspsp.name) {
-                            guard let targetAccountID else { return }
-                            Task { await bank.connect(bank: aspsp, into: targetAccountID, using: webAuthenticationSession) }
+                            let accountID = targetAccountID ?? newAccount(for: aspsp)
+                            Task { await bank.connect(bank: aspsp, into: accountID, using: webAuthenticationSession) }
                         }
-                        .disabled(targetAccountID == nil)
                     }
                 }
+            } header: {
+                Text("3 · Bank verbinden")
+            } footer: {
+                Text("Wähle deine Bank und melde dich dort an. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.")
             }
 
             if let status = bank.status {
@@ -148,9 +152,17 @@ struct EnableBankingSetupView: View {
         }
         .onAppear {
             applicationID = bank.applicationID
-            targetAccountID = targetAccountID ?? model.accounts.first?.id
+            targetAccountID = targetAccountID ?? model.accounts.first { !$0.name.hasSuffix(" (Demo)") }?.id
             loadKeyState()
         }
+    }
+
+    /// Creates the account the bank's transactions go into when none was chosen.
+    private func newAccount(for aspsp: ASPSP) -> UUID {
+        let account = Account(name: aspsp.name, kind: .checking, bankName: aspsp.name)
+        model.save(account)
+        targetAccountID = account.id
+        return account.id
     }
 
     private func loadKeyState() {
