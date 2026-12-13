@@ -38,8 +38,8 @@ func draw(size: Int, dark: Bool, macStyle: Bool) -> CGImage {
     }
 
     // Background: calm petrol gradient (light) or deep ink (dark).
-    let top = dark ? color(0x0E1B1A) : color(0x3A8178)
-    let bottom = dark ? color(0x050B0B) : color(0x1F4F4A)
+    let top = dark ? color(0x0B1C21) : color(0x22ADCC)
+    let bottom = dark ? color(0x04090B) : color(0x0E758B)
     let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [top, bottom] as CFArray, locations: [0, 1])!
     context.drawLinearGradient(gradient, start: CGPoint(x: canvas.midX, y: canvas.maxY), end: CGPoint(x: canvas.midX, y: canvas.minY), options: [])
 
@@ -53,9 +53,9 @@ func draw(size: Int, dark: Bool, macStyle: Bool) -> CGImage {
     let half = w * 0.072        // height of one half
     let gap = w * 0.022         // the split
     let radius = half * 0.35
-    let wood = dark ? color(0x7FCFC4) : color(0xF6ECD8)
-    let woodShade = dark ? color(0x5BA99F) : color(0xE6D6B8)
-    let cut = dark ? color(0x0B1716) : color(0x2B625C)
+    let wood = dark ? color(0x3CCCEC) : color(0xF7F3EA)
+    let woodShade = dark ? color(0x2BA6C3) : color(0xE3EEF1)
+    let cut = dark ? color(0x0B1C21) : color(0x0E758B)
 
     let upper = CGRect(x: -length / 2, y: gap / 2, width: length, height: half)
     let lower = CGRect(x: -length / 2, y: -gap / 2 - half, width: length, height: half)
