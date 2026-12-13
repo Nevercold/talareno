@@ -10,6 +10,7 @@
 //   Banking     – Enable Banking "direct mode": on-device key, self-signed certificate, JWT, API client
 //   Storage     – local SQLite database (GRDB): schema, migrations, import dedup, queries
 //   Insights    – categorisation, recurring payments/contracts, price increases, duplicates, forecast
+//   Splitting   – group expenses: split rules, balances, settle-up transfers, GiroCode (EPC QR)
 //   Receipts    – receipt image sanitising (no EXIF/GPS, size limits), OCR text parsing, matching
 //   Sync        – CloudKit via CKSyncEngine: encrypted payloads, per-field HLC merge, zone/key lifecycle
 
@@ -34,6 +35,7 @@ let package = Package(
         .library(name: "Insights", targets: ["Insights"]),
         .library(name: "Sync", targets: ["Sync"]),
         .library(name: "Receipts", targets: ["Receipts"]),
+        .library(name: "Splitting", targets: ["Splitting"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
@@ -51,6 +53,7 @@ let package = Package(
         ),
         .target(name: "Sync", dependencies: ["Storage", "Encryption"], swiftSettings: strictSettings),
         .target(name: "Receipts", dependencies: ["Money", "Importing"], swiftSettings: strictSettings),
+        .target(name: "Splitting", dependencies: ["Money"], swiftSettings: strictSettings),
 
         .testTarget(name: "MoneyTests", dependencies: ["Money"]),
         .testTarget(name: "EncryptionTests", dependencies: ["Encryption"]),
@@ -58,6 +61,7 @@ let package = Package(
         .testTarget(name: "BankingTests", dependencies: ["Banking", "Importing", "Money"]),
         .testTarget(name: "StorageTests", dependencies: ["Storage", "Importing", "Money"]),
         .testTarget(name: "InsightsTests", dependencies: ["Insights", "Importing", "Money"]),
+        .testTarget(name: "SplittingTests", dependencies: ["Splitting", "Money"]),
         .testTarget(name: "ReceiptsTests", dependencies: ["Receipts", "Importing", "Money"]),
         .testTarget(name: "SyncTests", dependencies: ["Sync", "Storage", "Encryption", "Money", "Importing"]),
     ]
