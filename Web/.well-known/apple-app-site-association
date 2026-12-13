@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TEAMID.digital.wltr.talareno"],
+        "appIDs": ["7G26R64955.digital.wltr.talareno"],
         "components": [
           { "/": "/eb/callback", "comment": "Enable Banking redirect after bank login" },
           { "/": "/eb/callback/", "comment": "Same, with trailing slash" }
@@ -11,6 +11,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["TEAMID.digital.wltr.talareno"]
+    "apps": ["7G26R64955.digital.wltr.talareno"]
   }
 }
