@@ -18,6 +18,7 @@ struct EnableBankingSetupView: View {
     @State private var targetAccountID: UUID?
     @State private var confirmsNewKey = false
     @State private var copiedCertificate = false
+    @State private var copiedFieldID: String?
     private let keyStore = SigningKeyStore()
 
     private var bank: BankConnector { model.bank }
@@ -80,16 +81,35 @@ struct EnableBankingSetupView: View {
 
             Section {
                 Link("Enable Banking Control Panel öffnen", destination: URL(string: "https://enablebanking.com/cp/applications")!)
+                Text("Wähle „Production“ und „Generate outside the browser and import public certificate“. Übernimm dann diese Werte – in der Reihenfolge des Formulars:")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                ForEach(FormValue.all) { value in
+                    CopyRow(value: value, copiedID: $copiedFieldID)
+                }
+                Text("Bei „Email for data protection matters“ trägst du deine eigene E-Mail-Adresse ein. Als Letztes das Zertifikat aus Schritt 1 einfügen.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("2 · App bei Enable Banking registrieren")
+            }
+
+            Section {
                 TextField("Application-ID", text: $applicationID)
                     .autocorrectionDisabled()
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
                     #endif
                     .onChange(of: applicationID) { _, value in bank.applicationID = value }
+                #if os(iOS)
+                Button("Aus Zwischenablage einfügen", systemImage: "doc.on.clipboard") {
+                    if let text = UIPasteboard.general.string { applicationID = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+                }
+                #endif
             } header: {
-                Text("2 · App bei Enable Banking registrieren")
+                Text("Application-ID")
             } footer: {
-                Text("Wähle „Production“, lade das Zertifikat hoch und trage als Redirect-URL \(BankConnector.redirectURL.absoluteString) ein. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten.")
+                Text("Nach „Register“ zeigt Enable Banking die ID deiner App. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten.")
             }
 
             Section("3 · Bank verbinden") {
@@ -188,5 +208,47 @@ enum Clipboard {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+/// Values for the Enable Banking registration form, in the form's order.
+struct FormValue: Identifiable {
+    let id: String
+    let label: String
+    let value: String
+
+    @MainActor static let all: [FormValue] = [
+        FormValue(id: "name", label: "Application name", value: "Talareno (privat)"),
+        FormValue(id: "redirect", label: "Allowed redirect URLs", value: BankConnector.redirectURL.absoluteString),
+        FormValue(id: "description", label: "Application description", value: "Personal use: the Talareno app reads my own linked accounts on my own devices."),
+        FormValue(id: "privacy", label: "Privacy URL", value: "https://wltr.digital/de/rechtliches/datenschutz-talareno"),
+        FormValue(id: "terms", label: "Terms URL", value: "https://wltr.digital/de/rechtliches/impressum"),
+    ]
+}
+
+/// One labelled value with a copy button; shows a checkmark after copying.
+struct CopyRow: View {
+    let value: FormValue
+    @Binding var copiedID: String?
+
+    var body: some View {
+        Button {
+            Clipboard.copy(value.value)
+            copiedID = value.id
+        } label: {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(value.label).font(.footnote).foregroundStyle(.secondary)
+                    Text(value.value).foregroundStyle(.primary).lineLimit(2).truncationMode(.middle)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: copiedID == value.id ? "checkmark" : "doc.on.doc")
+                    .foregroundStyle(.tint)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(value.label): \(value.value)")
+        .accessibilityHint(copiedID == value.id ? "Kopiert" : "Tippen zum Kopieren")
     }
 }
