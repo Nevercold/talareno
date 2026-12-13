@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: MPL-2.0
+
+import AuthenticationServices
+import Banking
+import SwiftUI
+
+/// Guided setup for the optional Enable Banking "direct mode" (docs/architecture.md).
+/// Honest about the effort: this is for technically confident people.
+struct EnableBankingSetupView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+    @State private var applicationID = ""
+    @State private var hasKey = false
+    @State private var certificatePEM: String?
+    @State private var banks: [ASPSP] = []
+    @State private var bankFilter = ""
+    @State private var targetAccountID: UUID?
+    @State private var confirmsNewKey = false
+    private let keyStore = SigningKeyStore()
+
+    private var bank: BankConnector { model.bank }
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Mit Enable Banking ruft Talareno deine Umsätze direkt bei deiner Bank ab – ohne Server dazwischen. Dafür legst du einmalig ein eigenes, kostenloses Enable-Banking-Konto an. Rechne mit etwa zehn Minuten.")
+                    .font(.callout)
+            }
+
+            if !bank.links.isEmpty {
+                Section("Verbunden") {
+                    ForEach(bank.links) { link in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(link.bankName)
+                            Group {
+                                if let validUntil = link.validUntil {
+                                    Text("Freigabe bis \(validUntil.formatted(date: .abbreviated, time: .omitted))")
+                                }
+                                if let lastFetch = link.lastFetch {
+                                    Text("Zuletzt abgerufen \(lastFetch.formatted(.relative(presentation: .named)))")
+                                }
+                            }
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        }
+                        .swipeActions {
+                            Button("Trennen", role: .destructive) { Task { await bank.disconnect(link) } }
+                        }
+                    }
+                    Button("Jetzt abrufen") { Task { await bank.refreshAll(userInitiated: true) } }
+                }
+            }
+
+            Section("1 · Schlüssel erzeugen") {
+                if hasKey {
+                    Label("Schlüssel liegt sicher im Schlüsselbund", systemImage: "checkmark.seal")
+                    if let certificatePEM {
+                        ShareLink("Zertifikat teilen", item: certificatePEM, preview: SharePreview("Talareno-Zertifikat"))
+                    }
+                    Button("Neuen Schlüssel erzeugen", role: .destructive) { confirmsNewKey = true }
+                } else {
+                    Button("Schlüssel erzeugen", action: generateKey)
+                }
+            }
+
+            Section {
+                Link("Enable Banking Control Panel öffnen", destination: URL(string: "https://enablebanking.com/cp/applications")!)
+                TextField("Application-ID", text: $applicationID)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .onChange(of: applicationID) { _, value in bank.applicationID = value }
+            } header: {
+                Text("2 · App bei Enable Banking registrieren")
+            } footer: {
+                Text("Wähle „Production“, lade das Zertifikat hoch und trage als Redirect-URL \(BankConnector.redirectURL.absoluteString) ein. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten.")
+            }
+
+            Section("3 · Bank verbinden") {
+                Picker("Importieren in", selection: $targetAccountID) {
+                    Text("Bitte wählen").tag(UUID?.none)
+                    ForEach(model.accounts) { Text($0.name).tag(UUID?.some($0.id)) }
+                }
+                if banks.isEmpty {
+                    Button("Banken laden", action: loadBanks)
+                        .disabled(!bank.isConfigured)
+                } else {
+                    TextField("Bank suchen", text: $bankFilter)
+                    ForEach(banks.filter { bankFilter.isEmpty || $0.name.localizedStandardContains(bankFilter) }.prefix(50), id: \.self) { aspsp in
+                        Button(aspsp.name) {
+                            guard let targetAccountID else { return }
+                            Task { await bank.connect(bank: aspsp, into: targetAccountID, using: webAuthenticationSession) }
+                        }
+                        .disabled(targetAccountID == nil)
+                    }
+                }
+            }
+
+            if let status = bank.status {
+                Section { Text(status).font(.footnote) }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Bankverbindung")
+        .disabled(bank.isWorking)
+        .overlay { if bank.isWorking { ProgressView() } }
+        .confirmationDialog("Neuen Schlüssel erzeugen?", isPresented: $confirmsNewKey, titleVisibility: .visible) {
+            Button("Neuen Schlüssel erzeugen", role: .destructive, action: generateKey)
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Der alte Schlüssel wird gelöscht. Du musst das neue Zertifikat bei Enable Banking hochladen, bevor Abrufe wieder funktionieren.")
+        }
+        .onAppear {
+            applicationID = bank.applicationID
+            targetAccountID = targetAccountID ?? model.accounts.first?.id
+            loadKeyState()
+        }
+    }
+
+    private func loadKeyState() {
+        do {
+            if let key = try keyStore.load() {
+                hasKey = true
+                certificatePEM = SelfSignedCertificate.pem(try SelfSignedCertificate.make(for: key))
+            }
+        } catch {
+            bank.status = "Schlüssel konnte nicht gelesen werden: \(error.localizedDescription)"
+        }
+    }
+
+    private func generateKey() {
+        do {
+            let key = try keyStore.generate()
+            certificatePEM = SelfSignedCertificate.pem(try SelfSignedCertificate.make(for: key))
+            hasKey = true
+            bank.status = "Schlüssel erzeugt. Lade das Zertifikat bei Enable Banking hoch."
+        } catch {
+            bank.status = "Schlüssel konnte nicht erzeugt werden: \(error.localizedDescription)"
+        }
+    }
+
+    private func loadBanks() {
+        Task {
+            do {
+                banks = try await bank.client().banks(country: "DE").sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+            } catch {
+                bank.status = BankConnector.describe(error)
+            }
+        }
+    }
+}

@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: MPL-2.0
+// Optional local signing settings (team id) – see Signing.local.xcconfig.example.
+#include? "Signing.local.xcconfig"

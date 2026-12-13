@@ -1,0 +1,120 @@
+# Talareno – Xcode project definition. Generate with:  xcodegen generate
+# SPDX-License-Identifier: MPL-2.0
+
+name: Talareno
+options:
+  bundleIdPrefix: digital.wltr
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "27.0"
+    macOS: "27.0"
+  developmentLanguage: de
+
+configFiles:
+  Debug: Config/Talareno.xcconfig
+  Release: Config/Talareno.xcconfig
+
+packages:
+  Core:
+    path: ../../Packages/Core
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+targets:
+  Talareno:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Sources
+      - path: Shared
+      - path: Resources
+        excludes: ["Info.plist", "*.entitlements"]
+    dependencies:
+      - target: TalarenoWidgets
+        embed: true
+      - package: Core
+        products: [Money, Encryption, Importing, Banking, Storage, Insights, Sync, Receipts]
+      - sdk: Charts.framework
+      - sdk: LocalAuthentication.framework
+      - sdk: AuthenticationServices.framework
+    entitlements:
+      path: Resources/Talareno.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.digital.wltr.talareno]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.associated-domains:
+          - applinks:talareno.wltr.digital
+          - webcredentials:talareno.wltr.digital
+        keychain-access-groups: ["$(AppIdentifierPrefix)digital.wltr.talareno"]
+        com.apple.security.application-groups: [group.digital.wltr.talareno]
+        aps-environment: development
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Talareno
+        CFBundleDevelopmentRegion: de
+        # Only Apple's system cryptography (CryptoKit/CommonCrypto) for protecting the user's own data – exempt.
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.finance
+        UILaunchScreen: {}
+        UIBackgroundModes: [remote-notification, fetch]
+        NSCameraUsageDescription: "Talareno nutzt die Kamera nur, wenn du einen Beleg scannst. Das Bild bleibt auf deinen Geräten."
+        NSFaceIDUsageDescription: "Talareno nutzt Face ID, damit nur du deine Finanzen sehen kannst."
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: digital.wltr.talareno
+        PRODUCT_NAME: Talareno
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SUPPORTS_MACCATALYST: NO
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Resources/Talareno-macOS.entitlements
+
+  TalarenoWidgets:
+    type: app-extension
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Widgets
+        excludes: ["Info.plist", "*.entitlements"]
+      - path: Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Widgets/TalarenoWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.digital.wltr.talareno]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Talareno
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: digital.wltr.talareno.widgets
+        PRODUCT_NAME: TalarenoWidgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Widgets/TalarenoWidgets-macOS.entitlements
+
+schemes:
+  Talareno:
+    build:
+      targets:
+        Talareno: all
+    run:
+      config: Debug

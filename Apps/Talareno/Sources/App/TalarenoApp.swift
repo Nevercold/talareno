@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: MPL-2.0
+
+import SwiftUI
+
+@main
+struct TalarenoApp: App {
+    @State private var model = AppDependencies.model
+    @State private var lock = AppLock()
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var tipObserver = TipTransactionObserver.start()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(model)
+                .environment(lock)
+                .overlay {
+                    if lock.isLocked || scenePhase != .active {
+                        PrivacyCover(showsUnlock: lock.isLocked && scenePhase == .active, unlock: { Task { await lock.unlock() } }, errorText: lock.lastError)
+                    }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    switch phase {
+                    case .background: lock.lockIfEnabled()
+                    case .active:
+                        model.refresh()
+                        model.consumePendingQuickEntry()
+                        Task { await model.cloud.syncNow(); await model.bank.refreshAll(userInitiated: false) }
+                    default: break
+                    }
+                }
+                .task {
+                    model.cloud.startIfEnabled()
+                    if lock.isEnabled { lock.isLocked = true; await lock.unlock() }
+                }
+        }
+        .commands {
+            CommandGroup(after: .newItem) {
+                Button("Neuer Umsatz") { model.isPresentingAddTransaction = true }
+                    .keyboardShortcut("n")
+                Button("Kontoauszug importieren …") { model.isPresentingImport = true }
+                    .keyboardShortcut("i")
+            }
+            CommandGroup(after: .sidebar) {
+                DiscreetModeCommand()
+            }
+        }
+
+        #if os(macOS)
+        Settings {
+            NavigationStack {
+                SettingsView()
+            }
+            .environment(model)
+            .environment(lock)
+            .frame(minWidth: 480, minHeight: 420)
+        }
+        #endif
+    }
+}
+
+/// View menu entry for discreet mode – every toolbar command is also in the menu bar on the Mac
+/// (HIG the-menu-bar.md).
+struct DiscreetModeCommand: View {
+    @AppStorage("discreetMode") private var discreet = false
+
+    var body: some View {
+        Toggle("Beträge verbergen", isOn: $discreet)
+            .keyboardShortcut("h", modifiers: [.command, .shift])
+            .onChange(of: discreet) { AppDependencies.model.writeWidgetSnapshot() }
+    }
+}
