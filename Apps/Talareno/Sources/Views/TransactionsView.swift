@@ -191,6 +191,17 @@ struct TransactionDetailView: View {
                         }
                     }
                 }
+                Section {
+                    Picker("Steuerlich relevant", selection: Binding(
+                        get: { transaction.taxTag.flatMap(TaxTag.init(rawValue:)) },
+                        set: { model.setTaxTag($0, for: transaction.id) }
+                    )) {
+                        Text("Nein").tag(TaxTag?.none)
+                        ForEach(TaxTag.allCases, id: \.self) { Text($0.title).tag(TaxTag?.some($0)) }
+                    }
+                } footer: {
+                    Text("Markierte Umsätze landen im Steuer-Export unter Einstellungen › Backup & Export. Keine Steuerberatung.")
+                }
                 ReceiptsSection(transaction: transaction)
                 Section {
                     LabeledContent("Quelle", value: transaction.source.title)

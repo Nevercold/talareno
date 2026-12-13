@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import Importing
 import PhotosUI
 import QuickLook
 import Receipts
@@ -36,6 +37,11 @@ struct ReceiptsSection: View {
                             Text(receipt.createdAt.formatted(date: .abbreviated, time: .shortened))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
+                            if let until = receipt.warrantyUntil.flatMap(BankDate.init(isoString:)) {
+                                Label("Garantie bis \(until.date.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.shield")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
@@ -44,6 +50,16 @@ struct ReceiptsSection: View {
                     Button("Löschen", systemImage: "trash", role: .destructive) {
                         model.deleteReceipt(receipt.id)
                         reload()
+                    }
+                }
+                .contextMenu {
+                    Menu("Garantie", systemImage: "checkmark.shield") {
+                        ForEach([1, 2, 3, 5], id: \.self) { years in
+                            Button("\(years) \(years == 1 ? "Jahr" : "Jahre")") { setWarranty(receipt, years: years) }
+                        }
+                        if receipt.warrantyUntil != nil {
+                            Button("Keine Garantie", role: .destructive) { setWarranty(receipt, years: nil) }
+                        }
                     }
                 }
             }
@@ -107,6 +123,14 @@ struct ReceiptsSection: View {
         .frame(width: 44, height: 44)
         .clipShape(.rect(cornerRadius: 6))
         .accessibilityHidden(true)
+    }
+
+    /// Warranty counted from the booking date; a reminder comes 30 days before it ends.
+    private func setWarranty(_ receipt: ReceiptRecord, years: Int?) {
+        let start = BankDate(isoString: transaction.bookingDate)?.date ?? receipt.createdAt
+        let until = years.flatMap { Calendar.current.date(byAdding: .year, value: $0, to: start) }
+        model.setWarranty(until: until, receipt: receipt, label: transaction.counterpartyName ?? "Beleg")
+        reload()
     }
 
     private func reload() {

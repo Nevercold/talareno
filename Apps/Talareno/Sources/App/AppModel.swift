@@ -27,6 +27,7 @@ final class AppModel {
     private(set) var duplicates: [DuplicateChargeDetector.Finding] = []
     private(set) var budgetStatus: [BudgetStatus] = []
     private(set) var receiptCounts: [UUID: Int] = [:]
+    private(set) var savingsGoals: [SavingsGoal] = []
 
     /// Short, non-blocking feedback shown inline (HIG feedback.md: feedback in the interface, not in alerts).
     var banner: Banner?
@@ -77,6 +78,14 @@ final class AppModel {
         return try? Money.sum(values, currency: primaryCurrency)
     }
 
+    /// Assets minus liabilities over all accounts in the primary currency.
+    var netWorth: NetWorth {
+        NetWorth.make(
+            balances: accounts.compactMap { account in balances[account.id].map { (account.kind, $0) } },
+            currency: primaryCurrency
+        )
+    }
+
     var monthlyFixedCosts: Money? {
         let monthly = recurring.compactMap(\.monthlyCost).filter { $0.currency == primaryCurrency }
         return try? Money.sum(monthly, currency: primaryCurrency)
@@ -112,6 +121,7 @@ final class AppModel {
             monthTotals = try database.totalsByCategory(from: today.startOfMonth, to: today.endOfMonth)
             budgetStatus = try database.budgetStatus(month: today)
             receiptCounts = try database.receiptCounts()
+            savingsGoals = try database.savingsGoals()
             writeWidgetSnapshot()
         } catch {
             show("Daten konnten nicht geladen werden: \(error.localizedDescription)", isError: true)
@@ -198,6 +208,26 @@ final class AppModel {
         return nil
     }
 
+    /// Sets the warranty end of a receipt and schedules a local reminder 30 days before.
+    func setWarranty(until date: Date?, receipt: ReceiptRecord, label: String) {
+        perform { try database.setWarranty(until: date.map(BankDate.init(date:)), forReceipt: receipt.id) }
+        Task { await WarrantyReminders.schedule(receiptID: receipt.id, until: date, label: label) }
+    }
+
+    // MARK: Tax and savings
+
+    func setTaxTag(_ tag: TaxTag?, for transactionID: UUID) {
+        perform { try database.setTaxTag(tag, forTransaction: transactionID) }
+    }
+
+    func save(_ goal: SavingsGoal) {
+        perform { try database.save(goal) }
+    }
+
+    func deleteSavingsGoal(_ id: UUID) {
+        perform { try database.deleteSavingsGoal(id: id) }
+    }
+
     func deleteReceipt(_ id: UUID) {
         perform { try database.deleteReceipt(id, files: receiptFiles) }
     }
@@ -248,6 +278,17 @@ final class AppModel {
         cloud.localChangesDidHappen()
         refresh()
         return summary
+    }
+
+    var hasDemoData: Bool { accounts.contains(where: DemoData.isDemo) }
+
+    /// Removes the sample accounts and their transactions; real accounts stay untouched.
+    func removeDemoData() {
+        let demoAccounts = accounts.filter(DemoData.isDemo)
+        perform {
+            for account in demoAccounts { try database.deleteAccount(id: account.id) }
+        }
+        show("Beispieldaten entfernt")
     }
 
     func loadDemoData() {

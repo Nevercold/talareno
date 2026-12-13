@@ -24,6 +24,7 @@ struct OverviewView: View {
                 summarySection
                 forecastSection
                 accountsSection
+                if model.netWorth.liabilities.isPositive || model.accounts.count > 2 { netWorthSection }
                 if !model.duplicates.isEmpty { duplicatesSection }
             }
         }
@@ -138,6 +139,20 @@ struct OverviewView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+
+    private var netWorthSection: some View {
+        Section {
+            LabeledContent("Vermögen") { MoneyText(money: model.netWorth.assets, showsSign: false, colorsIncome: false) }
+            LabeledContent("Schulden") { MoneyText(money: model.netWorth.liabilities, showsSign: false, colorsIncome: false) }
+            LabeledContent("Nettovermögen") {
+                MoneyText(money: model.netWorth.total, showsSign: false, colorsIncome: false).fontWeight(.semibold)
+            }
+        } header: {
+            Text("Vermögen")
+        } footer: {
+            Text("Kredite und Kreditkarten zählen als Schulden. Depots trägst du als Konto mit aktuellem Wert ein.")
         }
     }
 

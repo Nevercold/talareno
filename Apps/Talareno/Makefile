@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-.PHONY: project build test icon archive upload distribute status clean
+.PHONY: project build test icon archive upload distribute status tip-products clean
 
 # App Store Connect API key (git-ignored): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, EXTERNAL
 -include Config/AppStoreConnect.local.mk
@@ -46,12 +46,17 @@ upload: archive
 ## Waits for processing and hands the builds to TestFlight (internal testers; external groups if EXTERNAL=1)
 distribute:
 	@test -n "$(ASC_KEY_ID)" || { echo "distribute: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
-	PLATFORMS=IOS,MAC_OS EXTERNAL=$(EXTERNAL) swift scripts/testflight-distribute.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID) docs/AppStore/testflight.md
+	@PLATFORMS=IOS,MAC_OS EXTERNAL=$(EXTERNAL) swift scripts/testflight-distribute.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID) docs/AppStore/testflight.md
 
 ## Shows the app's builds in App Store Connect
 status:
 	@test -n "$(ASC_KEY_ID)" || { echo "status: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
-	swift scripts/appstore-status.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID)
+	@swift scripts/appstore-status.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID)
 
 clean:
 	rm -rf .build Talareno.xcodeproj
+
+## Creates the tip in-app purchases in App Store Connect (idempotent)
+tip-products:
+	@test -n "$(ASC_KEY_ID)" || { echo "tip-products: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
+	@swift scripts/create-tip-products.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID)

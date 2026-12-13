@@ -16,6 +16,7 @@ struct DataExportView: View {
     @State private var showsImporter = false
     @State private var importedData: Data?
     @State private var restorePassphrase = ""
+    @State private var taxYear = Calendar.current.component(.year, from: Date()) - 1
 
     private var passphraseValid: Bool {
         passphrase.count >= PassphraseCipher.minimumPassphraseLength && passphrase == passphraseRepeat
@@ -45,6 +46,18 @@ struct DataExportView: View {
                 }
             } footer: {
                 Text("Vorhandene Daten bleiben erhalten; Einträge aus dem Backup werden ergänzt oder aktualisiert.")
+            }
+
+            Section {
+                Picker("Steuerjahr", selection: $taxYear) {
+                    let current = Calendar.current.component(.year, from: Date())
+                    ForEach((current - 5...current).reversed(), id: \.self) { Text(String($0)).tag($0) }
+                }
+                Button("Steuerrelevante Umsätze exportieren", action: exportTax)
+            } header: {
+                Text("Steuer")
+            } footer: {
+                Text("Alle als steuerlich relevant markierten Umsätze des Jahres, nach Art gruppiert und summiert – zum Beispiel für deine Steuererklärung.")
             }
 
             Section {
@@ -92,6 +105,17 @@ struct DataExportView: View {
         do {
             exportDocument = DataDocument(data: try model.database.exportCSV())
             exportName = "Talareno-Umsaetze-\(dateStamp).csv"
+            exportType = .commaSeparatedText
+            showsExporter = true
+        } catch {
+            model.show("Export fehlgeschlagen: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    private func exportTax() {
+        do {
+            exportDocument = DataDocument(data: try model.database.exportTaxCSV(year: taxYear))
+            exportName = "Talareno-Steuer-\(taxYear).csv"
             exportType = .commaSeparatedText
             showsExporter = true
         } catch {

@@ -8,6 +8,13 @@ import Storage
 /// Sample data: lets people (and App Review, Guideline 2.1) try every feature without a bank
 /// connection or CSV file. Clearly marked as demo in account names.
 enum DemoData {
+    /// Demo accounts are recognised by this suffix, so removing them never touches real data.
+    static let nameSuffix = " (Demo)"
+
+    static func isDemo(_ account: Account) -> Bool {
+        account.name.hasSuffix(nameSuffix)
+    }
+
     static func load(into database: AppDatabase, categories: [TransactionCategory]) throws {
         let giro = Account(name: "Girokonto (Demo)", kind: .checking, iban: "DE89 3704 0044 0532 0130 00", bankName: "Beispielbank", openingBalance: 120_000)
         let savings = Account(name: "Tagesgeld (Demo)", kind: .savings, openingBalance: 850_000)

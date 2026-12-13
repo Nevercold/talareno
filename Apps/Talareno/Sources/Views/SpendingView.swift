@@ -46,6 +46,7 @@ struct SpendingView: View {
     var body: some View {
         List {
             budgetSection
+            SavingsGoalsSection()
             if rows.isEmpty {
                 ContentUnavailableView {
                     Label("Diesen Monat noch keine Ausgaben", systemImage: "chart.bar")

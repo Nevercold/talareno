@@ -50,7 +50,11 @@ struct SettingsView: View {
                 } label: {
                     Label("Backup & Export", systemImage: "externaldrive")
                 }
-                Button("Beispieldaten laden") { model.loadDemoData() }
+                if model.hasDemoData {
+                    Button("Beispieldaten entfernen", role: .destructive) { model.removeDemoData() }
+                } else {
+                    Button("Beispieldaten laden") { model.loadDemoData() }
+                }
             }
 
             Section {
