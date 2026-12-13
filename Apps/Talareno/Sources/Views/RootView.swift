@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import Sync
 import SwiftUI
 
 /// Top-level navigation: a tab bar that becomes a sidebar on iPad and Mac.
 /// Tabs only navigate; actions live in toolbars (HIG tab-bars.md › Best practices).
 struct RootView: View {
     enum Section: Hashable {
-        case overview, transactions, contracts, spending, search
+        case overview, transactions, groups, contracts, spending, search
     }
 
     @Environment(AppModel.self) private var model
@@ -20,6 +21,9 @@ struct RootView: View {
             }
             Tab("Umsätze", systemImage: "list.bullet.rectangle", value: Section.transactions) {
                 NavigationStack { TransactionsView() }
+            }
+            Tab("Gruppen", systemImage: "person.3", value: Section.groups) {
+                NavigationStack { GroupsView() }
             }
             Tab("Verträge", systemImage: "repeat", value: Section.contracts) {
                 NavigationStack { ContractsView() }
@@ -36,7 +40,13 @@ struct RootView: View {
             AddTransactionSheet()
         }
         .modifier(StatementImporterModifier())
-        .onOpenURL { url in model.bank.handle(openURL: url) }
+        .onOpenURL { url in
+            if model.bank.handle(openURL: url) { return }
+            if GroupInvitation(url: url) != nil {
+                selection = .groups
+                Task { _ = await model.cloud.acceptInvitation(url) }
+            }
+        }
         .confirmationDialog(
             model.pendingAccountChange == .signedOut ? "Von iCloud abgemeldet" : "Anderer iCloud-Account",
             isPresented: Binding(get: { model.pendingAccountChange != nil }, set: { if !$0 { model.pendingAccountChange = nil } }),

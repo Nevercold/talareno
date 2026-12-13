@@ -14,7 +14,8 @@ import Storage
 /// - Lost zone / reset iCloud Keychain (`userDidResetEncryptedDataKey`, docs/architecture.md):
 ///   the zone is recreated and all local data is uploaded again.
 ///
-/// Groups (shared database) follow in phase 5.
+/// Groups live in their own zones – owned groups in the private database, joined groups in the shared
+/// database (second engine) – and are encrypted with the group's own key.
 public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
     public enum Notice: Sendable, Equatable {
         /// iCloud storage is full – sync paused, local work continues.
@@ -39,6 +40,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
     let clock: ClockGenerator
     private let lock = NSLock()
     private var engine: CKSyncEngine?
+    private var sharedEngine: CKSyncEngine?
     /// Uploaded-but-unconfirmed state per record name.
     private var inFlight: [String: (json: Data, clocks: [String: HybridLogicalClock])] = [:]
     /// Temporary encrypted asset files awaiting upload, per record name.
@@ -71,7 +73,14 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         }
         let configuration = CKSyncEngine.Configuration(database: container.privateCloudDatabase, stateSerialization: serialization, delegate: self)
         let engine = CKSyncEngine(configuration)
-        lock.withLock { self.engine = engine }
+        let sharedSerialization = try database.syncMetadata(MetaKey.engineStateShared).flatMap {
+            try JSONDecoder().decode(CKSyncEngine.State.Serialization.self, from: $0)
+        }
+        let shared = CKSyncEngine(CKSyncEngine.Configuration(database: container.sharedCloudDatabase, stateSerialization: sharedSerialization, delegate: self))
+        lock.withLock {
+            self.engine = engine
+            self.sharedEngine = shared
+        }
 
         if try database.syncMetadata(MetaKey.zoneCreated) == nil {
             engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: zoneID))])
@@ -82,14 +91,32 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
 
     /// Call after local writes (the repository marks records dirty; this hands them to the engine).
     public func enqueueLocalChanges() throws {
-        guard let engine = lock.withLock({ engine }) else { return }
-        let pending = try database.pendingUploads()
-        let changes: [CKSyncEngine.PendingRecordZoneChange] = pending.compactMap { item in
-            guard let type = SyncedRecordType(rawValue: item.type) else { return nil }
-            let recordID = CKRecord.ID(recordName: RecordCodec.recordName(type: type, id: item.id), zoneID: zoneID)
-            return item.isDeleted ? .deleteRecord(recordID) : .saveRecord(recordID)
+        guard lock.withLock({ engine }) != nil else { return }
+        for item in try database.pendingUploads() {
+            guard let type = SyncedRecordType(rawValue: item.type), let target = try route(type: type, id: item.id) else { continue }
+            let recordID = CKRecord.ID(recordName: RecordCodec.recordName(type: type, id: item.id), zoneID: target.zoneID)
+            target.engine.state.add(pendingRecordZoneChanges: [item.isDeleted ? .deleteRecord(recordID) : .saveRecord(recordID)])
         }
-        engine.state.add(pendingRecordZoneChanges: changes)
+    }
+
+    /// Which engine and zone a record belongs to: personal records → private database, zone
+    /// "Personal"; group records → the group's zone, in the private database for groups this user
+    /// owns and in the shared database for groups they joined.
+    private func route(type: SyncedRecordType, id: UUID) throws -> (engine: CKSyncEngine, zoneID: CKRecordZone.ID)? {
+        guard let privateEngine = lock.withLock({ engine }) else { return nil }
+        guard type.isGroupScoped else { return (privateEngine, zoneID) }
+        guard let groupID = try database.groupID(type: type, id: id),
+              let group = try database.groups(includeArchived: true).first(where: { $0.id == groupID })
+        else { return nil }
+        if let owner = try database.groupLocal(groupID)?.zoneOwnerName, owner != CKCurrentUserDefaultName {
+            guard let shared = lock.withLock({ sharedEngine }) else { return nil }
+            return (shared, CKRecordZone.ID(zoneName: group.zoneName, ownerName: owner))
+        }
+        let groupZone = CKRecordZone.ID(zoneName: group.zoneName)
+        if try database.syncMetadata(MetaKey.zoneCreatedPrefix + group.zoneName) == nil {
+            privateEngine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: groupZone))])
+        }
+        return (privateEngine, groupZone)
     }
 
     #if DEBUG
@@ -120,9 +147,11 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
 
     /// Manual "pull to refresh".
     public func syncNow() async throws {
-        guard let engine = lock.withLock({ engine }) else { return }
-        try await engine.fetchChanges()
-        try await engine.sendChanges()
+        let (privateEngine, shared) = lock.withLock { (engine, sharedEngine) }
+        for engine in [privateEngine, shared].compactMap({ $0 }) {
+            try await engine.fetchChanges()
+            try await engine.sendChanges()
+        }
     }
 
     // MARK: CKSyncEngineDelegate
@@ -131,19 +160,27 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         do {
             switch event {
             case let .stateUpdate(update):
-                try database.setSyncMetadata(MetaKey.engineState, JSONEncoder().encode(update.stateSerialization))
+                let key = isShared(syncEngine) ? MetaKey.engineStateShared : MetaKey.engineState
+                try database.setSyncMetadata(key, JSONEncoder().encode(update.stateSerialization))
 
             case let .accountChange(change):
                 try handleAccountChange(change, engine: syncEngine)
 
             case let .fetchedDatabaseChanges(changes):
-                for deletion in changes.deletions where deletion.zoneID == zoneID {
-                    try recreateZone(engine: syncEngine, reset: deletion.reason == .encryptedDataReset)
+                for deletion in changes.deletions {
+                    if deletion.zoneID == zoneID, !isShared(syncEngine) {
+                        try recreateZone(engine: syncEngine, reset: deletion.reason == .encryptedDataReset)
+                    } else if let groupID = Self.groupID(zoneName: deletion.zoneID.zoneName) {
+                        // The owner deleted the group, removed us, or we left: drop it on this device.
+                        try database.removeGroupLocally(groupID)
+                        onNotice?(.remoteChanges)
+                    }
                 }
 
             case let .fetchedRecordZoneChanges(changes):
-                for modification in changes.modifications {
-                    applyIncoming(modification.record, engine: syncEngine)
+                let ordered = changes.modifications.map(\.record).sorted { Self.applyOrder($0.recordType) < Self.applyOrder($1.recordType) }
+                for record in ordered {
+                    applyIncoming(record, engine: syncEngine)
                 }
                 for deletion in changes.deletions {
                     guard let (type, id) = try? RecordCodec.parse(recordName: deletion.recordID.recordName) else { continue }
@@ -154,8 +191,8 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                 }
 
             case let .sentDatabaseChanges(sent):
-                if sent.savedZones.contains(where: { $0.zoneID == zoneID }) {
-                    try database.setSyncMetadata(MetaKey.zoneCreated, Data([1]))
+                for zone in sent.savedZones {
+                    try database.setSyncMetadata(MetaKey.zoneCreatedPrefix + zone.zoneID.zoneName, Data([1]))
                 }
                 for failure in sent.failedZoneSaves {
                     log.error("Zone save failed: \(failure.error.localizedDescription, privacy: .public)")
@@ -203,7 +240,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                 assetURL = try ReceiptAssets.prepareUpload(id: id, fields: &payloadFields, lastSynced: lastSynced, files: receiptFiles)
             }
             let payload = RecordPayload(fields: payloadFields, clocks: FieldMerge.encodeClocks(clocks))
-            let record = try RecordCodec.makeRecord(type: type, id: id, zoneID: recordID.zoneID, payload: payload, key: try personalKey(), systemFields: state?.systemFields)
+            let record = try RecordCodec.makeRecord(type: type, id: id, zoneID: recordID.zoneID, payload: payload, key: type.isGroupScoped ? try groupKey(type: type, id: id) : try personalKey(), systemFields: state?.systemFields)
             if let assetURL {
                 record[ReceiptAssets.assetField] = CKAsset(fileURL: assetURL)
             }
@@ -246,8 +283,17 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                     try mergeConflict(server: serverRecord, local: local, engine: engine)
                 }
             case .zoneNotFound, .userDeletedZone:
-                let reset = (failure.error.userInfo[CKErrorUserDidResetEncryptedDataKey] as? Bool) == true
-                try recreateZone(engine: engine, reset: reset)
+                if recordID.zoneID == zoneID {
+                    let reset = (failure.error.userInfo[CKErrorUserDidResetEncryptedDataKey] as? Bool) == true
+                    try recreateZone(engine: engine, reset: reset)
+                } else if isShared(engine) {
+                    // A joined group no longer exists for us.
+                    if let groupID = Self.groupID(zoneName: recordID.zoneID.zoneName) { try database.removeGroupLocally(groupID) }
+                } else {
+                    try database.setSyncMetadata(MetaKey.zoneCreatedPrefix + recordID.zoneID.zoneName, nil)
+                    engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: recordID.zoneID))])
+                    engine.state.add(pendingRecordZoneChanges: [.saveRecord(recordID)])
+                }
             case .unknownItem:
                 // Server no longer has it (e.g. purged) – upload as new.
                 if let (type, id) = try? RecordCodec.parse(recordName: recordID.recordName), var state = try database.syncState(type: type, id: id) {
@@ -316,6 +362,11 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                 isDeleted: false
             ))
             try persistClock()
+            let owner = record.recordID.zoneID.ownerName
+            if type.isGroupScoped, owner != CKCurrentUserDefaultName, let groupID = Self.groupID(zoneName: record.recordID.zoneID.zoneName),
+               try database.groupLocal(groupID) == nil, try database.groups(includeArchived: true).contains(where: { $0.id == groupID }) {
+                try database.saveLocal(GroupLocal(groupID: groupID, myMemberID: nil, zoneOwnerName: owner))
+            }
             if needsUpload { engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)]) }
         } catch SyncError.missingKey {
             // Key not yet synced through iCloud Keychain: keep the record and retry later.
@@ -375,6 +426,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
 
     private func resetEngineState() throws {
         try database.setSyncMetadata(MetaKey.engineState, nil)
+        try database.setSyncMetadata(MetaKey.engineStateShared, nil)
         try database.setSyncMetadata(MetaKey.zoneCreated, nil)
     }
 
@@ -438,6 +490,40 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         static let node = "clockNode"
         static let clock = "clock"
         static let undecryptable = "undecryptable"
+        static let engineStateShared = "engineState.shared"
+        static let zoneCreatedPrefix = "zoneCreated."
+    }
+
+    /// Pulls changes of joined groups right away (after accepting an invitation).
+    func fetchSharedChanges() async throws {
+        try await lock.withLock({ sharedEngine })?.fetchChanges()
+    }
+
+    func markZoneCreated(_ zoneName: String) throws {
+        try database.setSyncMetadata(MetaKey.zoneCreatedPrefix + zoneName, Data([1]))
+    }
+
+    private func isShared(_ engine: CKSyncEngine) -> Bool {
+        lock.withLock { sharedEngine } === engine
+    }
+
+    /// Group zones are named `G-<group id>`.
+    static func groupID(zoneName: String) -> UUID? {
+        guard zoneName.hasPrefix("G-") else { return nil }
+        return UUID(uuidString: String(zoneName.dropFirst(2)))
+    }
+
+    /// Groups before their members, expenses and settlements (foreign keys).
+    static func applyOrder(_ recordType: String) -> Int {
+        recordType == SyncedRecordType.group.rawValue ? 0 : 1
+    }
+
+    private func groupKey(type: SyncedRecordType, id: UUID) throws -> ContentKey {
+        guard let groupID = try database.groupID(type: type, id: id),
+              let group = try database.groups(includeArchived: true).first(where: { $0.id == groupID })
+        else { throw SyncError.malformedPayload }
+        guard let key = try keys.load(id: group.keyID) else { throw SyncError.missingKey(group.keyID) }
+        return key
     }
 
     private func persistClock() throws {

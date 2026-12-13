@@ -40,7 +40,7 @@ targets:
       - target: TalarenoWidgets
         embed: true
       - package: Core
-        products: [Money, Encryption, Importing, Banking, Storage, Insights, Sync, Receipts]
+        products: [Money, Encryption, Importing, Banking, Storage, Insights, Sync, Receipts, Splitting]
       - sdk: Charts.framework
       - sdk: LocalAuthentication.framework
       - sdk: AuthenticationServices.framework
@@ -61,6 +61,7 @@ targets:
         CFBundleDevelopmentRegion: de
         # Only Apple's system cryptography (CryptoKit/CommonCrypto) for protecting the user's own data – exempt.
         ITSAppUsesNonExemptEncryption: false
+        CKSharingSupported: true
         LSApplicationCategoryType: public.app-category.finance
         UILaunchScreen: {}
         UIBackgroundModes: [remote-notification, fetch]

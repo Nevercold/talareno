@@ -40,6 +40,7 @@ final class AppModel {
 
     @ObservationIgnored private(set) lazy var cloud = CloudSync(model: self)
     @ObservationIgnored private(set) lazy var bank = BankConnector(model: self)
+    @ObservationIgnored private(set) lazy var groupStore = GroupStore(model: self)
 
     struct Banner: Identifiable, Equatable {
         let id = UUID()
@@ -122,6 +123,7 @@ final class AppModel {
             budgetStatus = try database.budgetStatus(month: today)
             receiptCounts = try database.receiptCounts()
             savingsGoals = try database.savingsGoals()
+            groupStore.refresh()
             writeWidgetSnapshot()
         } catch {
             show("Daten konnten nicht geladen werden: \(error.localizedDescription)", isError: true)

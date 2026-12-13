@@ -225,3 +225,40 @@ final class FixedClock: @unchecked Sendable {
         #expect(again[ReceiptAssets.keyField] == fields[ReceiptAssets.keyField])
     }
 }
+
+@Suite struct GroupInvitationTests {
+    let share = URL(string: "https://www.icloud.com/share/0abcDEF123#Talareno")!
+
+    @Test func roundTripKeepsKeyInFragment() throws {
+        let key = Data((0..<32).map { UInt8($0) })
+        let invitation = GroupInvitation(shareURL: share, keyID: UUID(), key: key)
+        let url = invitation.url
+        #expect(url.host() == "wltr.digital")
+        #expect(url.path() == "/talareno/join")
+        #expect(url.query() == nil)            // nothing in the part that is sent to a server
+        #expect(url.fragment() != nil)
+        #expect(GroupInvitation(url: url) == invitation)
+    }
+
+    @Test(arguments: [
+        "https://evil.example/talareno/join#s=aHR0cHM6Ly93d3cuaWNsb3VkLmNvbS9zaGFyZS94&k=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&i=00000000-0000-0000-0000-000000000001",
+        "https://wltr.digital/talareno/join",
+        "https://wltr.digital/talareno/join#k=AAAA&i=00000000-0000-0000-0000-000000000001",
+        "http://wltr.digital/talareno/join#s=aHR0cHM6Ly93d3cuaWNsb3VkLmNvbS9zaGFyZS94&k=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&i=00000000-0000-0000-0000-000000000001",
+    ])
+    func rejectsForeignOrIncompleteLinks(text: String) throws {
+        #expect(GroupInvitation(url: try #require(URL(string: text))) == nil)
+    }
+
+    @Test func rejectsNonICloudShareURL() {
+        let invitation = GroupInvitation(shareURL: URL(string: "https://evil.example/share")!, keyID: UUID(), key: Data(count: 32))
+        #expect(GroupInvitation(url: invitation.url) == nil)
+    }
+
+    @Test func zoneNamesAndOrder() {
+        let id = UUID()
+        #expect(SyncCoordinator.groupID(zoneName: "G-\(id.uuidString)") == id)
+        #expect(SyncCoordinator.groupID(zoneName: "Personal") == nil)
+        #expect(SyncCoordinator.applyOrder("Group") < SyncCoordinator.applyOrder("GroupExpense"))
+    }
+}

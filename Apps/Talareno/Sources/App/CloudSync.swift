@@ -66,6 +66,46 @@ final class CloudSync {
         try? coordinator?.enqueueLocalChanges()
     }
 
+    /// Creates the invitation link for a group this user owns and remembers it locally.
+    func createInvitation(for group: GroupRecord) async {
+        guard let model, let coordinator else { return }
+        do {
+            let url = try await coordinator.createInvitation(groupID: group.id)
+            var local = try model.database.groupLocal(group.id) ?? GroupLocal(groupID: group.id, myMemberID: nil, zoneOwnerName: nil)
+            local.inviteURL = url.absoluteString
+            try model.database.saveLocal(local)
+            model.refresh()
+        } catch {
+            model.show("Einladungslink konnte nicht erstellt werden: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    /// Joins a group from an invitation link. Returns the group id on success.
+    func acceptInvitation(_ url: URL) async -> UUID? {
+        guard let model else { return nil }
+        guard let invitation = GroupInvitation(url: url) else {
+            model.show("Dieser Einladungslink ist ungültig oder unvollständig.", isError: true)
+            return nil
+        }
+        guard let coordinator else {
+            model.show("Zum Beitreten muss die iCloud-Synchronisation eingeschaltet sein.", isError: true)
+            return nil
+        }
+        do {
+            let groupID = try await coordinator.acceptInvitation(invitation)
+            model.refresh()
+            model.show("Du bist der Gruppe beigetreten. Wähle unter „Mitglieder“, wer du bist.")
+            return groupID
+        } catch {
+            model.show("Beitreten fehlgeschlagen: \(error.localizedDescription)", isError: true)
+            return nil
+        }
+    }
+
+    func currentUserRecordName() async -> String? {
+        try? await coordinator?.currentUserRecordName()
+    }
+
     func syncNow() async {
         try? await coordinator?.syncNow()
         model?.refresh()
