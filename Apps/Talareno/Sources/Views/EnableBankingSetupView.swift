@@ -3,6 +3,7 @@
 import AuthenticationServices
 import Banking
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Guided setup for the optional Enable Banking "direct mode" (docs/architecture.md).
 /// Honest about the effort: this is for technically confident people.
@@ -16,6 +17,7 @@ struct EnableBankingSetupView: View {
     @State private var bankFilter = ""
     @State private var targetAccountID: UUID?
     @State private var confirmsNewKey = false
+    @State private var copiedCertificate = false
     private let keyStore = SigningKeyStore()
 
     private var bank: BankConnector { model.bank }
@@ -55,7 +57,20 @@ struct EnableBankingSetupView: View {
                 if hasKey {
                     Label("Schlüssel liegt sicher im Schlüsselbund", systemImage: "checkmark.seal")
                     if let certificatePEM {
-                        ShareLink("Zertifikat teilen", item: certificatePEM, preview: SharePreview("Talareno-Zertifikat"))
+                        Button {
+                            Clipboard.copy(certificatePEM)
+                            copiedCertificate = true
+                        } label: {
+                            Label(copiedCertificate ? "Zertifikat kopiert" : "Zertifikat kopieren",
+                                  systemImage: copiedCertificate ? "checkmark" : "doc.on.doc")
+                        }
+                        ShareLink("Als Datei sichern oder teilen", item: CertificateFile(pem: certificatePEM),
+                                  preview: SharePreview("Talareno.pem"))
+                        DisclosureGroup("Zertifikat anzeigen") {
+                            Text(certificatePEM)
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                        }
                     }
                     Button("Neuen Schlüssel erzeugen", role: .destructive) { confirmsNewKey = true }
                 } else {
@@ -148,5 +163,30 @@ struct EnableBankingSetupView: View {
                 bank.status = BankConnector.describe(error)
             }
         }
+    }
+}
+
+/// The public certificate as a `.pem` file for "Save to Files" or AirDrop.
+struct CertificateFile: Transferable {
+    let pem: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .x509Certificate) { file in
+            let url = FileManager.default.temporaryDirectory.appending(path: "Talareno.pem")
+            try Data(file.pem.utf8).write(to: url, options: [.atomic])
+            return SentTransferredFile(url)
+        }
+        ProxyRepresentation(exporting: \.pem)
+    }
+}
+
+enum Clipboard {
+    @MainActor static func copy(_ text: String) {
+        #if os(iOS)
+        UIPasteboard.general.string = text
+        #else
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #endif
     }
 }

@@ -64,7 +64,8 @@ struct SettingsView: View {
                     Label("Talareno unterstützen", systemImage: "heart")
                 }
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
-                Link("Quellcode (MPL-2.0)", destination: URL(string: "https://talareno.wltr.digital")!)
+                Link("Datenschutzerklärung", destination: URL(string: "https://wltr.digital/de/rechtliches/datenschutz-talareno")!)
+                Link("Quellcode (MPL-2.0)", destination: URL(string: "https://github.com/Nevercold/talareno")!)
             } header: {
                 Text("Über Talareno")
             }

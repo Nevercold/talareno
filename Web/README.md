@@ -5,7 +5,6 @@ Static files, no server code.
 | File | Purpose |
 |---|---|
 | `eb/callback/index.html` | Redirect target after the bank login (Enable Banking). Normally intercepted by the app. If the bank finishes in a browser, the button hands the full URL (with `code` and `state`) back to the app via Universal Link. The only script is pinned by a CSP hash. |
-| `privacy/index.html` | Privacy policy (German and English). URL for App Store Connect: `https://talareno.wltr.digital/privacy/`. Log retention (7 days) must match the host's configuration. |
 | `.well-known/apple-app-site-association` | Associated Domains for `/eb/callback`. |
 
 ## Hosting requirements
