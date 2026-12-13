@@ -176,10 +176,15 @@ final class BankConnector {
     private func run(_ work: () async throws -> Void) async {
         isWorking = true
         defer { isWorking = false }
+        let started = Date()
         do {
             try await work()
         } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-            status = "Anmeldung abgebrochen."
+            // The system also reports "cancelled" when it refuses to show the sheet at all, e.g. while
+            // the https callback domain is not yet confirmed for this app (webcredentials).
+            status = Date().timeIntervalSince(started) < 3
+                ? "Das Anmeldefenster konnte nicht geöffnet werden. Die Verknüpfung mit wltr.digital ist auf diesem Gerät noch nicht bestätigt – versuch es später erneut."
+                : "Anmeldung abgebrochen."
         } catch {
             status = Self.describe(error)
         }
