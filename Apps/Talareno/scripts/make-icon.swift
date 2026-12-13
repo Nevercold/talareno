@@ -39,7 +39,7 @@ func draw(size: Int, dark: Bool, macStyle: Bool) -> CGImage {
 
     // Background: calm petrol gradient (light) or deep ink (dark).
     let top = dark ? color(0x0B1C21) : color(0x22ADCC)
-    let bottom = dark ? color(0x04090B) : color(0x0E758B)
+    let bottom = dark ? color(0x04090B) : color(0x0A7A93)
     let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [top, bottom] as CFArray, locations: [0, 1])!
     context.drawLinearGradient(gradient, start: CGPoint(x: canvas.midX, y: canvas.maxY), end: CGPoint(x: canvas.midX, y: canvas.minY), options: [])
 
@@ -55,7 +55,7 @@ func draw(size: Int, dark: Bool, macStyle: Bool) -> CGImage {
     let radius = half * 0.35
     let wood = dark ? color(0x3CCCEC) : color(0xF7F3EA)
     let woodShade = dark ? color(0x2BA6C3) : color(0xE3EEF1)
-    let cut = dark ? color(0x0B1C21) : color(0x0E758B)
+    let cut = dark ? color(0x0B1C21) : color(0x0A7A93)
 
     let upper = CGRect(x: -length / 2, y: gap / 2, width: length, height: half)
     let lower = CGRect(x: -length / 2, y: -gap / 2 - half, width: length, height: half)
