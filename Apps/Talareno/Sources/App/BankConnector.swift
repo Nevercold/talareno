@@ -17,7 +17,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class BankConnector {
-    static let redirectURL = URL(string: "https://talareno.wltr.digital/eb/callback")!
+    /// Static page in the wltr.digital wiki (`public/talareno/eb/callback`). No trailing slash: the server
+    /// redirects slash URLs and would drop the query string.
+    static let redirectURL = URL(string: "https://wltr.digital/talareno/eb/callback")!
 
     /// A linked bank session (no secrets: uids are useless without the signing key).
     struct Link: Codable, Hashable, Identifiable {

@@ -16,7 +16,9 @@ via String Catalogs later). Talk to the user in German.
 - `Apps/Talareno` – SwiftUI app + `TalarenoWidgets` extension. `project.yml` (XcodeGen) is the source of truth;
   the `.xcodeproj`, Info.plists and generated entitlements are not committed. macOS entitlements are hand-written
   (`*-macOS.entitlements`).
-- `Web` – static redirect page and `apple-app-site-association`.
+- The bank login redirect page and `apple-app-site-association` live in the wltr.digital website repository
+  (`public/talareno/eb/callback`, `public/.well-known`), not here. Privacy policy:
+  https://wltr.digital/de/rechtliches/datenschutz-talareno
 
 ## Rules
 

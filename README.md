@@ -39,7 +39,6 @@ devices and in your own iCloud, encrypted with keys only your devices hold. Ther
 |---|---|
 | `Packages/Core` | Swift package with all platform-independent logic: `Money`, `Encryption`, `Importing`, `Banking`, `Storage` (GRDB), `Insights`, `Receipts`, `Sync` (CloudKit). Fully unit-tested. |
 | `Apps/Talareno` | SwiftUI app for iOS, iPadOS and macOS plus the widget extension. Project generated with XcodeGen. |
-| `Web` | Static pages for `talareno.wltr.digital` (bank login redirect, Associated Domains). |
 | `docs` | Architecture and security notes. |
 
 ## Building

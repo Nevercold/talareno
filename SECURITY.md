@@ -14,7 +14,7 @@ Include what you found, how to reproduce it and the affected version. You will g
 
 - The app (`Apps/Talareno`) and its widget extension
 - The logic package (`Packages/Core`), in particular `Encryption`, `Sync` and `Banking`
-- The static pages in `Web`
+- The bank login redirect page `https://wltr.digital/talareno/eb/callback`
 
 The design is described in [docs/architecture.md](docs/architecture.md). Reports about the cryptographic design,
 key handling, the bank login flow or data that leaves the device unencrypted are especially welcome.

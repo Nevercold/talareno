@@ -114,7 +114,7 @@ final class MockTransport: HTTPTransport, @unchecked Sendable {
         let bank = ASPSP(name: "Testbank", country: "DE", logo: nil, psuTypes: ["personal"], maximumConsentValidity: 15_552_000)
         let response = try await client(transport).startAuthorization(
             bank: bank, validUntil: Date(timeIntervalSince1970: 1_781_000_000),
-            redirectURL: URL(string: "https://talareno.wltr.digital/eb/callback")!, state: "s1",
+            redirectURL: URL(string: "https://wltr.digital/talareno/eb/callback")!, state: "s1",
             context: .userPresent(ipAddress: "192.0.2.1", userAgent: "Talareno/1.0")
         )
         #expect(response.url.absoluteString == "https://bank.example/login")
@@ -125,7 +125,7 @@ final class MockTransport: HTTPTransport, @unchecked Sendable {
         #expect(request.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Bearer ") == true)
         #expect(request.value(forHTTPHeaderField: "Psu-Ip-Address") == "192.0.2.1")
         let body = try JSONSerialization.jsonObject(with: try #require(request.httpBody)) as? [String: Any]
-        #expect(body?["redirect_url"] as? String == "https://talareno.wltr.digital/eb/callback")
+        #expect(body?["redirect_url"] as? String == "https://wltr.digital/talareno/eb/callback")
         #expect(body?["state"] as? String == "s1")
         #expect((body?["aspsp"] as? [String: String])?["name"] == "Testbank")
     }
@@ -182,25 +182,25 @@ final class MockTransport: HTTPTransport, @unchecked Sendable {
 }
 
 @Suite struct AuthorizationCallbackTests {
-    let redirect = URL(string: "https://talareno.wltr.digital/eb/callback")!
+    let redirect = URL(string: "https://wltr.digital/talareno/eb/callback")!
 
     @Test func acceptsValidCallback() throws {
         let pending = try PendingAuthorization(bankName: "Testbank", country: "DE", createdAt: Date())
-        let url = URL(string: "https://talareno.wltr.digital/eb/callback?code=abc&state=\(pending.state)")!
+        let url = URL(string: "https://wltr.digital/talareno/eb/callback?code=abc&state=\(pending.state)")!
         #expect(try AuthorizationCallback.code(from: url, expectedRedirect: redirect, pending: pending) == "abc")
     }
 
     @Test func rejectsWrongStateHostOrAge() throws {
         let pending = try PendingAuthorization(bankName: "Testbank", country: "DE", createdAt: Date())
         #expect(throws: BankingError.stateMismatch) {
-            try AuthorizationCallback.code(from: URL(string: "https://talareno.wltr.digital/eb/callback?code=abc&state=evil")!, expectedRedirect: redirect, pending: pending)
+            try AuthorizationCallback.code(from: URL(string: "https://wltr.digital/talareno/eb/callback?code=abc&state=evil")!, expectedRedirect: redirect, pending: pending)
         }
         #expect(throws: BankingError.invalidCallback) {
-            try AuthorizationCallback.code(from: URL(string: "https://evil.example/eb/callback?code=abc&state=\(pending.state)")!, expectedRedirect: redirect, pending: pending)
+            try AuthorizationCallback.code(from: URL(string: "https://evil.example/talareno/eb/callback?code=abc&state=\(pending.state)")!, expectedRedirect: redirect, pending: pending)
         }
         #expect(throws: BankingError.stateMismatch) {
             try AuthorizationCallback.code(
-                from: URL(string: "https://talareno.wltr.digital/eb/callback?code=abc&state=\(pending.state)")!,
+                from: URL(string: "https://wltr.digital/talareno/eb/callback?code=abc&state=\(pending.state)")!,
                 expectedRedirect: redirect, pending: pending, now: Date().addingTimeInterval(3600)
             )
         }
@@ -208,7 +208,7 @@ final class MockTransport: HTTPTransport, @unchecked Sendable {
 
     @Test func bankErrorIsSurfaced() throws {
         let pending = try PendingAuthorization(bankName: "Testbank", country: "DE")
-        let url = URL(string: "https://talareno.wltr.digital/eb/callback?error=access_denied&error_description=Abgebrochen&state=\(pending.state)")!
+        let url = URL(string: "https://wltr.digital/talareno/eb/callback?error=access_denied&error_description=Abgebrochen&state=\(pending.state)")!
         #expect(throws: BankingError.authorizationDenied("Abgebrochen")) {
             try AuthorizationCallback.code(from: url, expectedRedirect: redirect, pending: pending)
         }

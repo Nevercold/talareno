@@ -19,7 +19,8 @@ used to move encrypted records between the user's devices.
 
 1. **Local first.** Everything works offline and without iCloud. Sync is an add-on.
 2. **No server.** wltr.digital operates no service that stores or processes user data. The only web presence is a
-   static page used as the bank login redirect.
+   static page used as the bank login redirect (`https://wltr.digital/talareno/eb/callback`, served without access
+   logs from the wltr.digital website together with `/.well-known/apple-app-site-association`).
 3. **Encrypt before upload.** Content is encrypted with our own keys before it reaches CloudKit, so privacy does
    not depend on Advanced Data Protection.
 4. **Money is exact.** Amounts are `Int64` minor units plus an ISO 4217 currency. No floating point.

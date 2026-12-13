@@ -26,8 +26,7 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:talareno.wltr.digital</string>
-		<string>webcredentials:talareno.wltr.digital</string>
+		<string>applinks:wltr.digital</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
