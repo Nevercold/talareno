@@ -51,6 +51,7 @@ targets:
         com.apple.developer.icloud-services: [CloudKit]
         com.apple.developer.associated-domains:
           - applinks:wltr.digital
+          - webcredentials:wltr.digital
         keychain-access-groups: ["$(AppIdentifierPrefix)digital.wltr.talareno"]
         com.apple.security.application-groups: [group.digital.wltr.talareno]
         aps-environment: development

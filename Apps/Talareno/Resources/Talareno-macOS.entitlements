@@ -27,6 +27,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:wltr.digital</string>
+		<string>webcredentials:wltr.digital</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
