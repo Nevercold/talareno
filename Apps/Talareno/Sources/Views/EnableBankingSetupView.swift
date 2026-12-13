@@ -222,7 +222,7 @@ struct FormValue: Identifiable {
         FormValue(id: "redirect", label: "Allowed redirect URLs", value: BankConnector.redirectURL.absoluteString),
         FormValue(id: "description", label: "Application description", value: "Personal use: the Talareno app reads my own linked accounts on my own devices."),
         FormValue(id: "privacy", label: "Privacy URL", value: "https://wltr.digital/de/rechtliches/datenschutz-talareno"),
-        FormValue(id: "terms", label: "Terms URL", value: "https://wltr.digital/de/rechtliches/impressum"),
+        FormValue(id: "terms", label: "Terms URL", value: "https://wltr.digital/de/rechtliches/nutzungsbedingungen-talareno"),
     ]
 }
 

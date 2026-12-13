@@ -65,6 +65,7 @@ struct SettingsView: View {
                 }
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
                 Link("Datenschutzerklärung", destination: URL(string: "https://wltr.digital/de/rechtliches/datenschutz-talareno")!)
+                Link("Nutzungsbedingungen", destination: URL(string: "https://wltr.digital/de/rechtliches/nutzungsbedingungen-talareno")!)
                 Link("Quellcode (MPL-2.0)", destination: URL(string: "https://github.com/Nevercold/talareno")!)
             } header: {
                 Text("Über Talareno")
