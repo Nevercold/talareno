@@ -79,6 +79,10 @@ struct AskView: View {
                 }
             }
         }
+        #if os(macOS)
+        // A List has no intrinsic height; without a frame the macOS sheet collapses to the toolbar.
+        .frame(minWidth: 520, idealWidth: 600, minHeight: 560, idealHeight: 680)
+        #endif
     }
 
     private func ask(_ text: String) {
