@@ -195,14 +195,24 @@ final class BankConnector {
 
     /// Fetches new transactions for all links, respecting the unattended-fetch budget.
     func refreshAll(userInitiated: Bool) async {
-        guard !links.isEmpty, !isWorking, let client = try? client() else { return }
+        guard !links.isEmpty else { return }
+        guard !isWorking else {
+            if userInitiated { report(String(localized: "Ein Abruf läuft bereits."), isError: false) }
+            return
+        }
+        let client: EnableBankingClient
+        do { client = try self.client() } catch {
+            if userInitiated { report(Self.describe(error), isError: true) }
+            return
+        }
         isWorking = true
         defer { isWorking = false }
         var total = 0
+        var problems: [String] = []
         for index in links.indices {
             var link = links[index]
             if let validUntil = link.validUntil, validUntil < Date() {
-                model?.show("Die Freigabe für \(link.bankName) ist abgelaufen. Verbinde die Bank in den Einstellungen erneut.", isError: true)
+                problems.append(String(localized: "Die Freigabe für \(link.bankName) ist abgelaufen. Verbinde die Bank erneut."))
                 continue
             }
             guard userInitiated || link.budget.canFetchInBackground(on: Date()) else { continue }
@@ -213,17 +223,27 @@ final class BankConnector {
                 link.targetAccountID = nil
             } catch BankingError.rateLimited(let retryAfter) {
                 link.budget.recordRateLimit(until: retryAfter)
+                let time = retryAfter.formatted(date: Calendar.current.isDateInToday(retryAfter) ? .omitted : .abbreviated, time: .shortened)
+                problems.append(String(localized: "\(link.bankName) erlaubt nur wenige Abrufe pro Tag. Versuch es ab \(time) wieder."))
             } catch BankingError.sessionExpired {
-                model?.show("Die Freigabe für \(link.bankName) ist abgelaufen. Verbinde die Bank erneut.", isError: true)
+                problems.append(String(localized: "Die Freigabe für \(link.bankName) ist abgelaufen. Verbinde die Bank erneut."))
             } catch {
-                model?.show("Abruf bei \(link.bankName) fehlgeschlagen: \(Self.describe(error))", isError: true)
+                problems.append(String(localized: "Abruf bei \(link.bankName) fehlgeschlagen: \(Self.describe(error))"))
             }
             links[index] = link
         }
         saveLinks()
-        if userInitiated || total > 0 {
-            model?.show(total == 0 ? "Keine neuen Umsätze." : "\(total) neue Umsätze abgerufen.")
+        if !problems.isEmpty {
+            report(problems.joined(separator: "\n"), isError: true)
+        } else if userInitiated || total > 0 {
+            report(total == 0 ? String(localized: "Keine neuen Umsätze.") : String(localized: "\(total) neue Umsätze abgerufen."), isError: false)
         }
+    }
+
+    /// Shown in the bank settings (where the banner is hidden behind the sheet) and as a banner.
+    private func report(_ text: String, isError: Bool) {
+        status = text
+        model?.show(verbatim: text, isError: isError)
     }
 
     func disconnect(_ link: Link) async {

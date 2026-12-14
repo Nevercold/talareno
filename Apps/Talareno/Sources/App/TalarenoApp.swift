@@ -46,6 +46,7 @@ struct TalarenoApp: App {
                 .task {
                     #if os(iOS)
                     WatchBridge.shared.activate()
+                    ToastWindows.install(model: model, lock: lock)
                     #endif
                     model.cloud.startIfEnabled()
                     await lock.unlock()

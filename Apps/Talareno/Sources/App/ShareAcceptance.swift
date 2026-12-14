@@ -47,6 +47,12 @@ struct GroupShareItem: Transferable {
 
     @MainActor
     static func prepare(_ groupID: UUID) async throws -> CKShare {
-        try await AppDependencies.model.cloud.prepareCollaborationShare(groupID)
+        do {
+            return try await AppDependencies.model.cloud.prepareCollaborationShare(groupID)
+        } catch {
+            // Messages only keeps spinning on a failure; say what went wrong.
+            AppDependencies.model.show("Einladung konnte nicht vorbereitet werden: \(error.localizedDescription)", isError: true)
+            throw error
+        }
     }
 }

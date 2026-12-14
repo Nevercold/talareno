@@ -47,6 +47,22 @@
         }
       }
     },
+    "%@ erlaubt nur wenige Abrufe pro Tag. Versuch es ab %@ wieder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ erlaubt nur wenige Abrufe pro Tag. Versuch es ab %2$@ wieder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ allows only a few refreshes per day. Try again from %2$@."
+          }
+        }
+      }
+    },
     "%@ hat bezahlt · %@": {
       "localizations": {
         "de": {
@@ -1845,16 +1861,6 @@
         }
       }
     },
-    "Die Freigabe für %@ ist abgelaufen. Verbinde die Bank in den Einstellungen erneut.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The authorisation for %@ has expired. Connect the bank again in Settings."
-          }
-        }
-      }
-    },
     "Die Freigabe ist abgelaufen. Verbinde die Bank erneut.": {
       "localizations": {
         "en": {
@@ -2071,6 +2077,16 @@
         }
       }
     },
+    "Ein Abruf läuft bereits.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A refresh is already running."
+          }
+        }
+      }
+    },
     "Einblenden": {
       "localizations": {
         "en": {
@@ -2127,6 +2143,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invite"
+          }
+        }
+      }
+    },
+    "Einladung konnte nicht vorbereitet werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation could not be prepared: %@"
           }
         }
       }

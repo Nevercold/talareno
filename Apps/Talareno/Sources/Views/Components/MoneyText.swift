@@ -74,10 +74,27 @@ struct ToastView: View {
 }
 
 extension View {
-    /// Shows the model's toast at the bottom of a screen.
+    /// Shows the model's toast at the bottom of a screen (macOS). On iOS the toast lives in its own window
+    /// above everything (`ToastWindows`), so sheets never hide it.
+    @ViewBuilder
     func banner(_ model: AppModel) -> some View {
-        overlay(alignment: .bottom) {
-            if let banner = model.banner {
+        #if os(iOS)
+        self
+        #else
+        overlay(alignment: .bottom) { ToastHost(model: model) }
+        #endif
+    }
+}
+
+/// The toast with its animation and haptics, for whichever container shows it.
+struct ToastHost: View {
+    let model: AppModel
+    var lock: AppLock?
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color.clear
+            if let banner = model.banner, lock?.isLocked != true {
                 ToastView(banner: banner) { if model.banner == banner { model.banner = nil } }
                     .id(banner.id)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -92,3 +109,36 @@ extension View {
         #endif
     }
 }
+
+#if os(iOS)
+import UIKit
+
+/// One transparent window per scene above sheets and alerts that shows the toast. It takes no touches at all
+/// (the toast dismisses itself), so it can never block the app underneath.
+@MainActor
+enum ToastWindows {
+    private static var windows: [ObjectIdentifier: UIWindow] = [:]
+    private static var observer: NSObjectProtocol?
+
+    static func install(model: AppModel, lock: AppLock) {
+        attach(model: model, lock: lock)
+        guard observer == nil else { return }
+        observer = NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { attach(model: model, lock: lock) }
+        }
+    }
+
+    private static func attach(model: AppModel, lock: AppLock) {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) where windows[ObjectIdentifier(scene)] == nil {
+            let window = UIWindow(windowScene: scene)
+            window.isUserInteractionEnabled = false
+            window.windowLevel = .alert + 1
+            let host = UIHostingController(rootView: ToastHost(model: model, lock: lock))
+            host.view.backgroundColor = .clear
+            window.rootViewController = host
+            window.isHidden = false
+            windows[ObjectIdentifier(scene)] = window
+        }
+    }
+}
+#endif

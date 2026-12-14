@@ -5,6 +5,7 @@ import SwiftUI
 /// Infrequently changed options only (HIG settings.md). Discreet mode lives in the overview toolbar.
 /// macOS: the Settings window (App menu › Settings, ⌘,) with one tab per area. iOS: one list in a sheet.
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -26,6 +27,7 @@ struct SettingsView: View {
                 .tabItem { Label("Über", systemImage: "info.circle") }
         }
         .frame(width: 560, height: 520)
+        .banner(model)
         #else
         Form {
             SyncSection()
