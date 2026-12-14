@@ -22,6 +22,8 @@ final class AppModel {
     private(set) var transactions: [TransactionRecord] = []
     private(set) var categories: [TransactionCategory] = []
     private(set) var recurring: [RecurringPayment] = []
+    /// Detected payments the user marked as "not a contract".
+    private(set) var hiddenContracts: [RecurringPayment] = []
     private(set) var forecast: MonthEndForecast?
     private(set) var monthTotals: [CategoryTotal] = []
     private(set) var duplicates: [DuplicateChargeDetector.Finding] = []
@@ -115,8 +117,15 @@ final class AppModel {
             })
 
             let insightInput = transactions.map(\.insight)
-            recurring = RecurringDetector.detect(in: insightInput, asOf: today)
-            let recurringIDs = Set(recurring.flatMap(\.transactionIDs))
+            let settings = try database.contractSettings()
+            let detected = RecurringDetector.detect(in: insightInput, asOf: today).map { payment in
+                var payment = payment
+                if let name = settings[payment.payeeKey]?.name, !name.isEmpty { payment.displayName = name }
+                return payment
+            }
+            recurring = detected.filter { settings[$0.payeeKey]?.isHidden != true }
+            hiddenContracts = detected.filter { settings[$0.payeeKey]?.isHidden == true }
+            let recurringIDs = Set(detected.flatMap(\.transactionIDs))
             duplicates = DuplicateChargeDetector.find(in: insightInput.filter { !recurringIDs.contains($0.id) })
             if let balance = totalBalance {
                 forecast = try MonthEndForecast.make(balance: balance, recurring: recurring, today: today)
@@ -178,6 +187,27 @@ final class AppModel {
     func accountsDidChange() {
         cloud.localChangesDidHappen()
         refresh()
+    }
+
+    /// Renames a contract or hides it ("not a contract"); `name` nil or empty keeps the detected name.
+    func updateContract(_ payment: RecurringPayment, name: String?, hidden: Bool) {
+        var setting = (try? database.contractSettings()[payment.payeeKey]) ?? ContractSetting(payeeKey: payment.payeeKey)
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        setting.name = trimmed?.isEmpty == false ? trimmed : nil
+        setting.isHidden = hidden
+        perform { try database.save(setting) }
+    }
+
+    /// The name the user gave a contract, if any.
+    func contractSettingName(_ payment: RecurringPayment) -> String? {
+        (try? database.contractSettings()[payment.payeeKey])?.name
+    }
+
+    /// Puts every booking of a contract into one category; future ones follow (the categoriser learns per payee).
+    func setCategory(_ categoryID: UUID?, for payment: RecurringPayment) {
+        perform {
+            for id in payment.transactionIDs { try database.setCategory(categoryID, forTransaction: id) }
+        }
     }
 
     func deleteAccount(_ id: UUID) {
@@ -386,6 +416,9 @@ final class AppModel {
 
     /// Assigns suggested categories to new, uncategorised transactions. Never overrides the user.
     private func categorizeUncategorized() {
+        // Transfers between own accounts first: a booking to an own IBAN is a transfer whatever it says.
+        _ = try? database.markTransfersToOwnIBANs()
+        defer { _ = try? database.markMatchingTransferPairs() }
         guard let all = try? database.transactions() else { return }
         transactions = all
         let categorizer = categorizer()

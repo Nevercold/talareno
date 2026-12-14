@@ -11,6 +11,7 @@ public enum SyncedRecordType: String, CaseIterable, Sendable {
     case budget = "Budget"
     case receipt = "Receipt"
     case savingsGoal = "SavingsGoal"
+    case contractSetting = "ContractSetting"
     case group = "Group"
     case groupMember = "GroupMember"
     case groupExpense = "GroupExpense"
@@ -74,6 +75,7 @@ extension AppDatabase {
         case .budget: try Budget.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .contractSetting: try ContractSetting.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         case .group: try GroupRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         case .groupMember: try GroupMember.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
@@ -91,6 +93,7 @@ extension AppDatabase {
             case .budget: try Self.syncDecoder.decode(Budget.self, from: json).save(db)
             case .receipt: try Self.syncDecoder.decode(ReceiptRecord.self, from: json).save(db)
             case .savingsGoal: try Self.syncDecoder.decode(SavingsGoal.self, from: json).save(db)
+            case .contractSetting: try Self.syncDecoder.decode(ContractSetting.self, from: json).save(db)
             case .group: try Self.syncDecoder.decode(GroupRecord.self, from: json).save(db)
             case .groupMember: try Self.syncDecoder.decode(GroupMember.self, from: json).save(db)
             case .groupExpense: try Self.syncDecoder.decode(GroupExpense.self, from: json).save(db)
@@ -112,6 +115,7 @@ extension AppDatabase {
             case .budget: _ = try Budget.deleteOne(db, key: id)
             case .receipt: _ = try ReceiptRecord.deleteOne(db, key: id)
             case .savingsGoal: _ = try SavingsGoal.deleteOne(db, key: id)
+            case .contractSetting: _ = try ContractSetting.deleteOne(db, key: id)
             case .group: _ = try GroupRecord.deleteOne(db, key: id)
             case .groupMember: _ = try GroupMember.deleteOne(db, key: id)
             case .groupExpense: _ = try GroupExpense.deleteOne(db, key: id)
@@ -161,6 +165,7 @@ extension AppDatabase {
                 case .budget: Budget.databaseTableName
                 case .receipt: ReceiptRecord.databaseTableName
                 case .savingsGoal: SavingsGoal.databaseTableName
+                case .contractSetting: ContractSetting.databaseTableName
                 case .group: GroupRecord.databaseTableName
                 case .groupMember: GroupMember.databaseTableName
                 case .groupExpense: GroupExpense.databaseTableName
@@ -196,7 +201,7 @@ extension AppDatabase {
     /// Removes all local data, e.g. when the user signs out of iCloud and chooses "remove from this device".
     public func eraseAllData() throws {
         try writer.write { db in
-            try db.execute(sql: #"DELETE FROM "transaction"; DELETE FROM budget; DELETE FROM savingsGoal; DELETE FROM receipt; DELETE FROM account; DELETE FROM "group"; DELETE FROM syncState; DELETE FROM syncMeta;"#)
+            try db.execute(sql: #"DELETE FROM "transaction"; DELETE FROM budget; DELETE FROM savingsGoal; DELETE FROM contractSetting; DELETE FROM receipt; DELETE FROM account; DELETE FROM "group"; DELETE FROM syncState; DELETE FROM syncMeta;"#)
         }
     }
 

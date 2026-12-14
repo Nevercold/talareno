@@ -173,6 +173,7 @@ public final class AppDatabase: Sendable {
                 t.add(column: "includeInTotal", .boolean).notNull().defaults(to: true)
             }
         }
+        registerContractMigration(&migrator)
         return migrator
     }
 }

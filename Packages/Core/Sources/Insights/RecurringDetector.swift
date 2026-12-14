@@ -61,7 +61,8 @@ public struct RecurringPayment: Hashable, Sendable, Identifiable {
 
     public var id: String { payeeKey }
     public let payeeKey: String
-    public let displayName: String
+    /// The payee as it appears in the bookings, or the name the user gave the contract.
+    public var displayName: String
     public let cadence: Cadence
     public let lastAmount: Money
     public let previousAmount: Money?

@@ -813,6 +813,16 @@
         }
       }
     },
+    "Ausgeblendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        }
+      }
+    },
     "Ausgefüllt – bitte prüfen.": {
       "localizations": {
         "en": {
@@ -1374,6 +1384,16 @@
         }
       }
     },
+    "Blendet die Zahlung aus den Verträgen, den Fixkosten und der Monatsprognose aus – etwa bei regelmäßigen Überweisungen an Freunde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes the payment from contracts, fixed costs and the month-end forecast – for example regular transfers to friends."
+          }
+        }
+      }
+    },
     "Budget": {
       "localizations": {
         "en": {
@@ -1891,6 +1911,16 @@
         }
       }
     },
+    "Die Kategorie gilt für alle bisherigen Zahlungen; neue ordnet Talareno danach genauso ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The category applies to all past payments; Talareno files new ones the same way."
+          }
+        }
+      }
+    },
     "Die Rückmeldung der Bank war ungültig oder zu alt. Starte die Verbindung erneut.": {
       "localizations": {
         "en": {
@@ -2037,6 +2067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ECB reference rate of %@. If you pay by card, your bank may use a slightly different rate."
+          }
+        }
+      }
+    },
+    "Einblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
           }
         }
       }
@@ -2929,6 +2969,16 @@
         }
       }
     },
+    "Kein Vertrag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a Contract"
+          }
+        }
+      }
+    },
     "Keine": {
       "localizations": {
         "en": {
@@ -3775,6 +3825,16 @@
         }
       }
     },
+    "Nächste Zahlung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Payment"
+          }
+        }
+      }
+    },
     "Ohne Kategorie": {
       "localizations": {
         "en": {
@@ -4048,6 +4108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurants & Cafés"
+          }
+        }
+      }
+    },
+    "Rhythmus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
           }
         }
       }
@@ -4468,6 +4538,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Price increased: +%@"
+          }
+        }
+      }
+    },
+    "Tippe einen Vertrag an, um ihn umzubenennen, einer Kategorie zuzuordnen oder auszublenden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a contract to rename it, assign a category or hide it."
           }
         }
       }
@@ -4979,6 +5059,16 @@
         }
       }
     },
+    "Zahlungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments"
+          }
+        }
+      }
+    },
     "Zeitraum": {
       "localizations": {
         "en": {
@@ -5085,6 +5175,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set Aside"
+          }
+        }
+      }
+    },
+    "Zählen nicht zu den Fixkosten und nicht zur Monatsprognose.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not counted in fixed costs or the month-end forecast."
           }
         }
       }

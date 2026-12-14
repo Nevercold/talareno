@@ -15,6 +15,7 @@ public struct BackupSnapshot: Codable, Sendable {
     public var transactions: [TransactionRecord]
     public var budgets: [Budget]
     public var savingsGoals: [SavingsGoal]? = nil
+    public var contractSettings: [ContractSetting]? = nil
 }
 
 extension AppDatabase {
@@ -26,7 +27,8 @@ extension AppDatabase {
                 categories: try TransactionCategory.fetchAll(db),
                 transactions: try TransactionRecord.fetchAll(db),
                 budgets: try Budget.fetchAll(db),
-                savingsGoals: try SavingsGoal.fetchAll(db)
+                savingsGoals: try SavingsGoal.fetchAll(db),
+                contractSettings: try ContractSetting.fetchAll(db)
             )
         }
         return try Self.syncEncoder.encode(snapshot)
@@ -45,6 +47,7 @@ extension AppDatabase {
             for record in snapshot.transactions { try record.save(db); try markDirty(db, type: SyncedRecordType.transaction.rawValue, id: record.id); count += 1 }
             for record in snapshot.budgets { try record.save(db); try markDirty(db, type: SyncedRecordType.budget.rawValue, id: record.id) }
             for record in snapshot.savingsGoals ?? [] { try record.save(db); try markDirty(db, type: SyncedRecordType.savingsGoal.rawValue, id: record.id) }
+            for record in snapshot.contractSettings ?? [] { try record.save(db); try markDirty(db, type: SyncedRecordType.contractSetting.rawValue, id: record.id) }
             return count
         }
     }
