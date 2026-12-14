@@ -92,6 +92,16 @@ struct GroupDetailView: View {
                     Button("Rückblick", systemImage: "chart.pie") { showsReview = true }
                         .disabled(detail.expenses.isEmpty)
                 }
+                #if os(iOS)
+                ToolbarItem(placement: .secondaryAction) {
+                    if TripActivities.isRunning(for: groupID) {
+                        Button("Live-Aktivität beenden", systemImage: "stop.circle") { TripActivities.end(groupID); model.groupStore.refresh() }
+                    } else {
+                        Button("Live-Aktivität starten", systemImage: "platter.filled.bottom.iphone") { TripActivities.start(detail); model.groupStore.refresh() }
+                            .disabled(!TripActivities.isSupported)
+                    }
+                }
+                #endif
             }
             .sheet(isPresented: $addingExpense) { GroupExpenseEditor(detail: detail, expense: nil) }
             .sheet(item: $editingExpense) { GroupExpenseEditor(detail: detail, expense: $0) }

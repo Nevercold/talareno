@@ -32,6 +32,7 @@ final class GroupStore {
         joinRequests = (try? model.database.joinRequests()) ?? []
         pendingJoins = model.cloud.pendingJoins()
         publishIdentityIfNeeded()
+        TripActivities.update(store: self)
     }
 
     /// This user's identity (synchronised through the iCloud Keychain).

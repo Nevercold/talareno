@@ -10,6 +10,7 @@ struct TalarenoWidgets: WidgetBundle {
         ForecastWidget()
         #if os(iOS)
         QuickEntryControl()
+        TripLiveActivity()
         #endif
     }
 }

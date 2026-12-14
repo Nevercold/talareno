@@ -63,6 +63,7 @@ targets:
         # Only Apple's system cryptography (CryptoKit/CommonCrypto) for protecting the user's own data – exempt.
         ITSAppUsesNonExemptEncryption: false
         CKSharingSupported: true
+        NSSupportsLiveActivities: true
         LSApplicationCategoryType: public.app-category.finance
         UILaunchScreen: {}
         UIBackgroundModes: [remote-notification, fetch]
