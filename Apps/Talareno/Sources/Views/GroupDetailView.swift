@@ -15,11 +15,38 @@ struct GroupDetailView: View {
     @State private var editingExpense: GroupExpense?
     @State private var showsMembers = false
     @State private var payment: Transfer?
+    @State private var showsReview = false
+    @State private var depositing = false
 
     var body: some View {
         if let detail = model.groupStore.detail(groupID) {
             List {
+                if detail.local?.ownerLeft == true {
+                    Section {
+                        Button("Gruppe weiterführen …", systemImage: "arrow.triangle.branch") { showsMembers = true }
+                    } footer: {
+                        Text("Der Besitzer hat die Gruppe gelöscht. Du siehst deine letzte Kopie.")
+                    }
+                }
+                if !detail.joinRequests.isEmpty {
+                    Section {
+                        Button("\(detail.joinRequests.count) Beitrittsanfrage\(detail.joinRequests.count == 1 ? "" : "n") ansehen",
+                               systemImage: "person.crop.circle.badge.questionmark") { showsMembers = true }
+                    }
+                }
                 SettleUpSection(detail: detail, onPay: { payment = $0 })
+                if let pot = detail.pot {
+                    Section {
+                        LabeledContent {
+                            MoneyText(money: Self.potCash(detail, pot: pot), showsSign: false, colorsIncome: false)
+                        } label: {
+                            Label("Kassenstand", systemImage: "eurosign.bank.building")
+                        }
+                        Button("In die Kasse einzahlen", systemImage: "plus.circle") { depositing = true }
+                    } footer: {
+                        Text("Einzahlungen gehen in die Reisekasse; Ausgaben, bei denen die Reisekasse bezahlt, werden daraus beglichen.")
+                    }
+                }
                 Section {
                     if detail.expenses.isEmpty {
                         Text("Noch keine Ausgaben. Tippe auf + und trage die erste ein.")
@@ -61,10 +88,16 @@ struct GroupDetailView: View {
                 ToolbarItem(placement: .secondaryAction) {
                     Button("Mitglieder & Einladen", systemImage: "person.badge.plus") { showsMembers = true }
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button("Rückblick", systemImage: "chart.pie") { showsReview = true }
+                        .disabled(detail.expenses.isEmpty)
+                }
             }
             .sheet(isPresented: $addingExpense) { GroupExpenseEditor(detail: detail, expense: nil) }
             .sheet(item: $editingExpense) { GroupExpenseEditor(detail: detail, expense: $0) }
             .sheet(isPresented: $showsMembers) { GroupMembersView(groupID: groupID) }
+            .sheet(isPresented: $showsReview) { TripReviewView(detail: detail) }
+            .sheet(isPresented: $depositing) { PotDepositSheet(detail: detail) }
             .sheet(item: Binding(get: { payment.map(IdentifiedTransfer.init) }, set: { payment = $0?.transfer })) { item in
                 PaymentSheet(detail: detail, transfer: item.transfer)
             }
@@ -72,6 +105,14 @@ struct GroupDetailView: View {
         } else {
             ContentUnavailableView("Gruppe nicht gefunden", systemImage: "person.3")
         }
+    }
+}
+
+extension GroupDetailView {
+    /// Cash in the pot: what was paid in minus what it paid (its ledger balance with the sign flipped).
+    static func potCash(_ detail: GroupStore.Detail, pot: GroupMember) -> Money {
+        let balance = detail.balances[pot.id] ?? .zero(detail.group.currency)
+        return (try? balance.negated()) ?? balance
     }
 }
 

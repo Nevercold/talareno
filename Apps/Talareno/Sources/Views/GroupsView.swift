@@ -14,7 +14,7 @@ struct GroupsView: View {
 
     var body: some View {
         Group {
-            if store.groups.isEmpty {
+            if store.groups.isEmpty && store.pendingJoins.isEmpty {
                 ContentUnavailableView {
                     Label("Noch keine Gruppen", systemImage: "person.3")
                 } description: {
@@ -24,9 +24,25 @@ struct GroupsView: View {
                         .buttonStyle(.borderedProminent)
                 }
             } else {
-                List(store.groups) { group in
-                    NavigationLink(value: group.id) {
-                        GroupRow(group: group)
+                List {
+                    if !store.pendingJoins.isEmpty {
+                        Section {
+                            ForEach(store.pendingJoins, id: \.requestID) { join in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Label("Warte auf Bestätigung", systemImage: "hourglass")
+                                    Text("Dein Code: \(join.safetyCode)")
+                                        .font(.footnote.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        } footer: {
+                            Text("Der Besitzer der Gruppe muss deinen Beitritt bestätigen. Er sieht denselben Code.")
+                        }
+                    }
+                    ForEach(store.groups) { group in
+                        NavigationLink(value: group.id) {
+                            GroupRow(group: group)
+                        }
                     }
                 }
                 .navigationDestination(for: UUID.self) { id in

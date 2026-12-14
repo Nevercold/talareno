@@ -4,6 +4,11 @@ import SwiftUI
 
 @main
 struct TalarenoApp: App {
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #else
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #endif
     @State private var model = AppDependencies.model
     @State private var lock = AppLock()
     @Environment(\.scenePhase) private var scenePhase

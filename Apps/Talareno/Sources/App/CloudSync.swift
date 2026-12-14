@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import CloudKit
 import Encryption
 import Foundation
 import Storage
@@ -12,7 +13,7 @@ import Security
 /// carries the iCloud entitlement.
 @MainActor
 final class CloudSync {
-    static let containerIdentifier = "iCloud.digital.wltr.talareno"
+    nonisolated static let containerIdentifier = "iCloud.digital.wltr.talareno"
 
     private var coordinator: SyncCoordinator?
     private weak var model: AppModel?
@@ -126,7 +127,78 @@ final class CloudSync {
             model.show("Einige Daten warten noch auf den Schlüssel aus dem iCloud-Schlüsselbund. Das löst sich meist von selbst.")
         case let .error(text):
             model.show("Sync-Fehler: \(text)", isError: true)
+        case let .removedFromGroup(name):
+            model.refresh()
+            model.show("Du bist nicht mehr Mitglied von „\(name)“.")
+        case let .groupOwnerLeft(name):
+            model.refresh()
+            model.show("„\(name)“ wurde vom Besitzer gelöscht. Du kannst die Gruppe selbst weiterführen.")
+        case let .joinRequest(group, name):
+            model.refresh()
+            model.show("\(name) möchte „\(group)“ beitreten. Bestätige es unter Mitglieder.")
+        case let .joinedGroup(groupID, myName):
+            model.refresh()
+            model.groupStore.joined(groupID, myName: myName)
         }
+    }
+
+    // MARK: Groups
+
+    func rotateGroupKey(_ groupID: UUID, removing memberID: UUID?) async throws {
+        guard let coordinator else { throw CloudSyncError.notRunning }
+        try await coordinator.rotateGroupKey(groupID: groupID, removing: memberID)
+    }
+
+    func prepareCollaborationShare(_ groupID: UUID) async throws -> CKShare {
+        guard let coordinator else { throw CloudSyncError.notRunning }
+        return try await coordinator.prepareCollaborationShare(groupID: groupID)
+    }
+
+    var container: CKContainer { CKContainer(identifier: Self.containerIdentifier) }
+
+    /// A share accepted from Messages, Mail … (system callback).
+    func acceptShare(_ metadata: CKShare.Metadata) async {
+        guard let model else { return }
+        guard let coordinator else {
+            model.show("Zum Beitreten muss die iCloud-Synchronisation eingeschaltet sein.", isError: true)
+            return
+        }
+        do {
+            let name = UserDefaults.standard.string(forKey: "groupDisplayName") ?? ""
+            try await coordinator.acceptShare(metadata, displayName: name)
+            model.refresh()
+            if !coordinator.pendingJoins().isEmpty {
+                model.show("Beitritt angefragt. Sobald der Besitzer bestätigt, erscheint die Gruppe.")
+            }
+        } catch {
+            model.show("Beitreten fehlgeschlagen: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    func pendingJoins() -> [PendingJoin] { coordinator?.pendingJoins() ?? [] }
+
+    /// On a cold start the share can arrive before sync has started.
+    func acceptShareWhenReady(_ metadata: CKShare.Metadata) async {
+        startIfEnabled()
+        for _ in 0..<20 where coordinator == nil {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        await acceptShare(metadata)
+    }
+
+    func approveJoinRequest(_ id: UUID) async throws {
+        guard let coordinator else { throw CloudSyncError.notRunning }
+        try await coordinator.approveJoinRequest(id)
+    }
+
+    func declineJoinRequest(_ id: UUID) async throws {
+        guard let coordinator else { throw CloudSyncError.notRunning }
+        try await coordinator.declineJoinRequest(id)
+    }
+
+    func deleteOrLeaveGroup(_ groupID: UUID) async throws {
+        guard let coordinator else { throw CloudSyncError.notRunning }
+        try await coordinator.deleteOrLeaveGroup(groupID)
     }
 
     /// Unsigned development builds have no entitlements; CloudKit would trap on first use.
@@ -140,5 +212,13 @@ final class CloudSync {
         // iOS apps cannot run without a signature; allow opting out for unsigned simulator runs.
         return ProcessInfo.processInfo.environment["TALARENO_DISABLE_SYNC"] == nil
         #endif
+    }
+}
+
+enum CloudSyncError: LocalizedError {
+    case notRunning
+
+    var errorDescription: String? {
+        "Dafür muss die iCloud-Synchronisation eingeschaltet sein."
     }
 }

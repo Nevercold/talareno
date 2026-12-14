@@ -2,6 +2,8 @@
 
 import Importing
 import Money
+import PhotosUI
+import Receipts
 import Splitting
 import Storage
 import SwiftUI
@@ -17,7 +19,16 @@ struct GroupExpenseEditor: View {
         case equal = "Gleich"
         case shares = "Anteile"
         case exact = "Beträge"
+        case items = "Positionen"
         var id: Self { self }
+    }
+
+    /// One editable receipt position.
+    struct ItemDraft: Identifiable, Hashable {
+        let id = UUID()
+        var name: String
+        var amountText: String
+        var members: Set<UUID>
     }
 
     @State private var title = ""
@@ -31,6 +42,10 @@ struct GroupExpenseEditor: View {
     @State private var foreignCurrency = false
     @State private var originalCode = "USD"
     @State private var rateText = ""
+    @State private var categoryKey: String?
+    @State private var items: [ItemDraft] = []
+    @State private var photoItem: PhotosPickerItem?
+    @State private var isScanning = false
 
     private var currency: Currency { detail.group.currency }
 
@@ -49,8 +64,15 @@ struct GroupExpenseEditor: View {
 
     private var rule: SplitRule? {
         switch mode {
+        case .items:
+            guard let amount else { return nil }
+            let lineItems = items.compactMap { draft -> LineItem? in
+                guard let value = AmountInput.parse(draft.amountText), let money = try? Money(value, currency: amount.currency) else { return nil }
+                return LineItem(name: draft.name, amount: money, members: detail.people.map(\.id).filter(draft.members.contains))
+            }
+            return lineItems.isEmpty ? nil : try? ItemSplit.rule(items: lineItems, total: amount)
         case .equal:
-            let ids = detail.members.map(\.id).filter(included.contains)
+            let ids = detail.people.map(\.id).filter(included.contains)
             return ids.isEmpty ? nil : .equal(ids)
         case .shares:
             let weights = shares.filter { $0.value > 0 }
@@ -67,7 +89,8 @@ struct GroupExpenseEditor: View {
 
     private var validationMessage: String? {
         guard let amount else { return nil }
-        guard let rule else { return "Wähle aus, wer an der Ausgabe beteiligt ist." }
+        if mode == .items, items.contains(where: { $0.members.isEmpty }) { return "Jede Position braucht mindestens eine Person." }
+        guard let rule else { return mode == .items ? "Füge Positionen hinzu oder scanne den Beleg." : "Wähle aus, wer an der Ausgabe beteiligt ist." }
         do {
             _ = try rule.parts(of: amount)
             return nil
@@ -103,6 +126,10 @@ struct GroupExpenseEditor: View {
                     Picker("Bezahlt von", selection: $payerID) {
                         ForEach(detail.members) { Text($0.name).tag(UUID?.some($0.id)) }
                     }
+                    Picker("Kategorie", selection: $categoryKey) {
+                        Text("Keine").tag(String?.none)
+                        ForEach(GroupCategory.allCases) { Label($0.title, systemImage: $0.symbol).tag(String?.some($0.rawValue)) }
+                    }
                 }
 
                 Section {
@@ -110,8 +137,12 @@ struct GroupExpenseEditor: View {
                         ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    ForEach(detail.members) { member in
-                        splitRow(member)
+                    if mode == .items {
+                        itemRows
+                    } else {
+                        ForEach(detail.people) { member in
+                            splitRow(member)
+                        }
                     }
                 } header: {
                     Text("Für wen")
@@ -129,8 +160,83 @@ struct GroupExpenseEditor: View {
                 }
             }
             .onAppear(perform: load)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task { await scan(item) }
+            }
         }
         .presentationDetents([.large])
+    }
+
+    @ViewBuilder private var itemRows: some View {
+        ForEach($items) { $item in
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    TextField("Position", text: $item.name)
+                    TextField("0,00", text: $item.amountText)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(maxWidth: 90)
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(detail.people) { member in
+                            let isOn = item.members.contains(member.id)
+                            Button {
+                                if isOn { item.members.remove(member.id) } else { item.members.insert(member.id) }
+                            } label: {
+                                Label(member.name, systemImage: isOn ? "checkmark.circle.fill" : "circle")
+                                    .font(.footnote)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(isOn ? .accentColor : .secondary)
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+        }
+        .onDelete { items.remove(atOffsets: $0) }
+        Button("Position hinzufügen", systemImage: "plus") {
+            items.append(ItemDraft(name: "", amountText: "", members: []))
+        }
+        PhotosPicker(selection: $photoItem, matching: .images) {
+            if isScanning { ProgressView() } else { Label("Beleg scannen", systemImage: "doc.text.viewfinder") }
+        }
+        .disabled(isScanning)
+        if let amount, !items.isEmpty {
+            let sum = items.compactMap { AmountInput.parse($0.amountText) }.reduce(Decimal(0), +)
+            if sum != amount.amount {
+                Text("Positionen ergeben \((try? Money(sum, currency: amount.currency))?.formatted() ?? "–"). Die Differenz (z. B. Trinkgeld) wird anteilig verteilt.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Reads the positions of a photographed receipt (on-device text recognition).
+    private func scan(_ item: PhotosPickerItem) async {
+        isScanning = true
+        defer { isScanning = false; photoItem = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let text = await ReceiptService.recognizeText(data, contentType: .image)
+        else {
+            model.show("Der Beleg konnte nicht gelesen werden.", isError: true)
+            return
+        }
+        let found = ReceiptParser.items(text, currency: foreignCurrency ? (Currency(code: originalCode) ?? currency) : currency)
+        guard !found.isEmpty else {
+            model.show("Auf dem Beleg wurden keine Positionen erkannt.", isError: true)
+            return
+        }
+        items = found.map { ItemDraft(name: $0.name, amountText: $0.amount.amount.formatted(.number.precision(.fractionLength(2))), members: []) }
+        if amountText.isEmpty, let total = ReceiptParser.parse(text).total {
+            amountText = total.amount.formatted(.number.precision(.fractionLength(2)))
+        }
+        if title.isEmpty, let merchant = ReceiptParser.parse(text).merchant { title = merchant }
     }
 
     @ViewBuilder private func splitRow(_ member: GroupMember) -> some View {
@@ -144,6 +250,8 @@ struct GroupExpenseEditor: View {
             Stepper(value: Binding(get: { shares[member.id, default: 1] }, set: { shares[member.id] = $0 }), in: 0...20) {
                 LabeledContent(member.name, value: "\(shares[member.id, default: 1])×")
             }
+        case .items:
+            EmptyView()
         case .exact:
             LabeledContent(member.name) {
                 TextField("0,00", text: Binding(get: { exactTexts[member.id, default: ""] }, set: { exactTexts[member.id] = $0 }))
@@ -157,11 +265,12 @@ struct GroupExpenseEditor: View {
     }
 
     private func load() {
-        included = Set(detail.members.map(\.id))
-        shares = Dictionary(uniqueKeysWithValues: detail.members.map { ($0.id, 1) })
-        payerID = detail.local?.myMemberID ?? detail.members.first?.id
+        included = Set(detail.people.map(\.id))
+        shares = Dictionary(uniqueKeysWithValues: detail.people.map { ($0.id, 1) })
+        payerID = detail.local?.myMemberID ?? detail.people.first?.id
         guard let expense else { return }
         title = expense.title
+        categoryKey = expense.categoryKey
         date = BankDate(isoString: expense.date)?.date ?? Date()
         payerID = expense.payerID
         if let originalMinor = expense.originalAmountMinor, let code = expense.originalCurrencyCode, let source = Currency(code: code) {
@@ -193,6 +302,7 @@ struct GroupExpenseEditor: View {
         record.date = BankDate(date: date).description
         record.payerID = payerID
         record.splitJSON = GroupStore.encodeRule(rule)
+        record.categoryKey = categoryKey
         if foreignCurrency, let value = AmountInput.parse(amountText), let source = Currency(code: originalCode), let original = try? Money(value, currency: source) {
             record.originalAmountMinor = original.minorUnits
             record.originalCurrencyCode = source.code
@@ -204,5 +314,35 @@ struct GroupExpenseEditor: View {
         }
         model.groupStore.save(record)
         dismiss()
+    }
+}
+
+/// Categories for group expenses (stored as stable keys).
+enum GroupCategory: String, CaseIterable, Identifiable {
+    case food, groceries, lodging, transport, activities, shopping, other
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .food: "Essen & Trinken"
+        case .groceries: "Einkauf"
+        case .lodging: "Unterkunft"
+        case .transport: "Unterwegs"
+        case .activities: "Unternehmungen"
+        case .shopping: "Shopping"
+        case .other: "Sonstiges"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .food: "fork.knife"
+        case .groceries: "cart"
+        case .lodging: "bed.double"
+        case .transport: "car"
+        case .activities: "ticket"
+        case .shopping: "bag"
+        case .other: "square.grid.2x2"
+        }
     }
 }
