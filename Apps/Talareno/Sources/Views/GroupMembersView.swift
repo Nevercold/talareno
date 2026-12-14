@@ -14,6 +14,7 @@ struct GroupMembersView: View {
     @State private var newName = ""
     @State private var myIBAN = ""
     @State private var isCreatingInvite = false
+    @State private var inviteError: String?
     @State private var memberToRemove: GroupMember?
     @State private var confirmsLeave = false
 
@@ -146,13 +147,18 @@ struct GroupMembersView: View {
                 Button {
                     isCreatingInvite = true
                     Task {
-                        await model.cloud.createInvitation(for: detail.group)
+                        inviteError = await model.cloud.createInvitation(for: detail.group)
                         isCreatingInvite = false
                     }
                 } label: {
                     if isCreatingInvite { ProgressView() } else { Label("Einladungslink erstellen", systemImage: "link.badge.plus") }
                 }
                 .disabled(!model.cloud.isRunning)
+                if let inviteError {
+                    Label(inviteError, systemImage: "exclamationmark.triangle")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
             }
         } header: {
             Text("Einladen")

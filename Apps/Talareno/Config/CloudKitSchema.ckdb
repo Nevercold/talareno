@@ -212,3 +212,20 @@ DEFINE SCHEMA
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
     );
+
+    // System type for CKShare (group zones). Development creates it on the first share; Production only
+    // has it once deployed. It holds no user data: the title is a neutral "Talareno-Gruppe".
+    RECORD TYPE "cloudkit.share" (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        "cloudkit.title" STRING,
+        "cloudkit.type" STRING,
+        "cloudkit.thumbnailImageData" BYTES,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );

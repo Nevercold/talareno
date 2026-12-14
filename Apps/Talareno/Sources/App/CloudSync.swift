@@ -68,11 +68,12 @@ final class CloudSync {
     }
 
     /// Creates the invitation link for a group this user owns and remembers it locally.
-    func createInvitation(for group: GroupRecord) async {
-        guard let model else { return }
+    /// Returns the error text when it failed (shown in the members sheet, where the banner is hidden).
+    @discardableResult
+    func createInvitation(for group: GroupRecord) async -> String? {
+        guard let model else { return nil }
         guard let coordinator else {
-            model.show("Für Einladungen muss die iCloud-Synchronisation eingeschaltet sein.", isError: true)
-            return
+            return String(localized: "Für Einladungen muss die iCloud-Synchronisation eingeschaltet sein.")
         }
         do {
             let url = try await coordinator.createInvitation(groupID: group.id)
@@ -80,8 +81,9 @@ final class CloudSync {
             local.inviteURL = url.absoluteString
             try model.database.saveLocal(local)
             model.refresh()
+            return nil
         } catch {
-            model.show("Einladungslink konnte nicht erstellt werden: \(error.localizedDescription)", isError: true)
+            return String(localized: "Einladungslink konnte nicht erstellt werden: \(error.localizedDescription)")
         }
     }
 
