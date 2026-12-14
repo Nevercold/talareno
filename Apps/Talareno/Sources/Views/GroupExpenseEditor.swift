@@ -134,7 +134,7 @@ struct GroupExpenseEditor: View {
 
                 Section {
                     Picker("Aufteilung", selection: $mode) {
-                        ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Mode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     if mode == .items {
@@ -324,13 +324,13 @@ enum GroupCategory: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .food: "Essen & Trinken"
-        case .groceries: "Einkauf"
-        case .lodging: "Unterkunft"
-        case .transport: "Unterwegs"
-        case .activities: "Unternehmungen"
-        case .shopping: "Shopping"
-        case .other: "Sonstiges"
+        case .food: String(localized: "Essen & Trinken")
+        case .groceries: String(localized: "Einkauf")
+        case .lodging: String(localized: "Unterkunft")
+        case .transport: String(localized: "Unterwegs")
+        case .activities: String(localized: "Unternehmungen")
+        case .shopping: String(localized: "Shopping")
+        case .other: String(localized: "Sonstiges")
         }
     }
 

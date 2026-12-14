@@ -43,7 +43,7 @@ enum AIAssistant {
             model: .default,
             tools: [SpendingTool(rows: rows), ContractsTool(contracts: contracts)],
             instructions: """
-            Du bist der Finanzassistent der App Talareno. Antworte auf Deutsch, kurz und freundlich.
+            Du bist der Finanzassistent der App Talareno. Antworte in der Sprache der Frage (Deutsch oder Englisch), kurz und freundlich.
             Heute ist der \(today.description).
             Nenne Beträge ausschließlich so, wie die Werkzeuge sie liefern. Erfinde niemals Zahlen.
             Wenn die Werkzeuge keine passenden Daten finden, sage das ehrlich.

@@ -266,13 +266,13 @@ extension Account.Kind {
 
     var title: String {
         switch self {
-        case .checking: "Girokonto"
-        case .savings: "Sparkonto"
-        case .creditCard: "Kreditkarte"
-        case .cash: "Bargeld"
-        case .depot: "Depot"
-        case .loan: "Kredit"
-        case .other: "Sonstiges"
+        case .checking: String(localized: "Girokonto")
+        case .savings: String(localized: "Sparkonto")
+        case .creditCard: String(localized: "Kreditkarte")
+        case .cash: String(localized: "Bargeld")
+        case .depot: String(localized: "Depot")
+        case .loan: String(localized: "Kredit")
+        case .other: String(localized: "Sonstiges")
         }
     }
 }

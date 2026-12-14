@@ -1,0 +1,146 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Am Monatsende": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At Month End"
+          }
+        }
+      }
+    },
+    "Ausgabe erfassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Expense"
+          }
+        }
+      }
+    },
+    "Ausgabe schnell erfassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Expense"
+          }
+        }
+      }
+    },
+    "Heute %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today %@"
+          }
+        }
+      }
+    },
+    "Jetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        }
+      }
+    },
+    "Jetzt %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now %@"
+          }
+        }
+      }
+    },
+    "Keine festen Zahlungen mehr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more fixed payments"
+          }
+        }
+      }
+    },
+    "Kontostand jetzt und voraussichtlich am Monatsende.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance now and expected at month end."
+          }
+        }
+      }
+    },
+    "Monatsende": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month End"
+          }
+        }
+      }
+    },
+    "Monatsende: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month end: %@"
+          }
+        }
+      }
+    },
+    "Noch fällig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still Due"
+          }
+        }
+      }
+    },
+    "Öffne Talareno, um die Übersicht zu laden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Talareno to load the overview."
+          }
+        }
+      }
+    },
+    "Öffnet Talareno direkt in der Schnellerfassung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Talareno directly in quick entry."
+          }
+        }
+      }
+    },
+    "Öffnet die Schnellerfassung in Talareno.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens quick entry in Talareno."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

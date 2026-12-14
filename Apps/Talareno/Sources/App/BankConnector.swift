@@ -101,7 +101,7 @@ final class BankConnector {
         let client = try client()
         let session = try await client.createSession(code: code, context: .background)
         guard !session.accounts.isEmpty else {
-            status = "Die Bank hat keine Konten geliefert. Prüfe, ob du das Konto im Enable Banking Control Panel verknüpft hast."
+            status = String(localized: "Die Bank hat keine Konten geliefert. Prüfe, ob du das Konto im Enable Banking Control Panel verknüpft hast.")
             return
         }
         let validUntil = session.access?.validUntil.flatMap { try? Date($0, strategy: .iso8601) }
@@ -113,8 +113,8 @@ final class BankConnector {
         links.removeAll { $0.targetAccountID == link.targetAccountID }
         links.append(link)
         saveLinks()
-        status = "\(inserted) Umsätze von \(link.bankName) importiert."
-        model?.show(status!)
+        status = String(localized: "\(inserted) Umsätze von \(link.bankName) importiert.")
+        model?.show(verbatim: status!)
     }
 
     // MARK: Refresh
@@ -183,8 +183,8 @@ final class BankConnector {
             // The system also reports "cancelled" when it refuses to show the sheet at all, e.g. while
             // the https callback domain is not yet confirmed for this app (webcredentials).
             status = Date().timeIntervalSince(started) < 3
-                ? "Das Anmeldefenster konnte nicht geöffnet werden. Die Verknüpfung mit wltr.digital ist auf diesem Gerät noch nicht bestätigt – versuch es später erneut."
-                : "Anmeldung abgebrochen."
+                ? String(localized: "Das Anmeldefenster konnte nicht geöffnet werden. Die Verknüpfung mit wltr.digital ist auf diesem Gerät noch nicht bestätigt – versuch es später erneut.")
+                : String(localized: "Anmeldung abgebrochen.")
         } catch {
             status = Self.describe(error)
         }
@@ -209,13 +209,16 @@ final class BankConnector {
     static func describe(_ error: any Error) -> String {
         guard let error = error as? BankingError else { return error.localizedDescription }
         switch error {
-        case .keyNotFound: return "Erzeuge zuerst einen Schlüssel und trage die Application-ID ein."
-        case .rateLimited: return "Die Bank erlaubt nur wenige Abrufe pro Tag. Versuche es in ein paar Stunden erneut."
-        case .sessionExpired: return "Die Freigabe ist abgelaufen. Verbinde die Bank erneut."
-        case let .authorizationDenied(reason): return "Die Bank hat die Freigabe abgelehnt: \(reason)"
-        case .stateMismatch, .invalidCallback: return "Die Rückmeldung der Bank war ungültig oder zu alt. Starte die Verbindung erneut."
-        case let .http(status, code, message): return "Enable Banking meldet Fehler \(status)\(code.map { " (\($0))" } ?? ""): \(message ?? "ohne Details")"
-        default: return "Verbindung fehlgeschlagen (\(String(describing: error)))."
+        case .keyNotFound: return String(localized: "Erzeuge zuerst einen Schlüssel und trage die Application-ID ein.")
+        case .rateLimited: return String(localized: "Die Bank erlaubt nur wenige Abrufe pro Tag. Versuche es in ein paar Stunden erneut.")
+        case .sessionExpired: return String(localized: "Die Freigabe ist abgelaufen. Verbinde die Bank erneut.")
+        case let .authorizationDenied(reason): return String(localized: "Die Bank hat die Freigabe abgelehnt: \(reason)")
+        case .stateMismatch, .invalidCallback: return String(localized: "Die Rückmeldung der Bank war ungültig oder zu alt. Starte die Verbindung erneut.")
+        case let .http(status, code, message):
+            let detail = message ?? String(localized: "ohne Details")
+            let suffix = code.map { " (\($0))" } ?? ""
+            return String(localized: "Enable Banking meldet Fehler \(status)\(suffix): \(detail)")
+        default: return String(localized: "Verbindung fehlgeschlagen (\(String(describing: error))).")
         }
     }
 }

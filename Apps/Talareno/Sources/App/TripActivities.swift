@@ -78,7 +78,7 @@ enum TripActivities {
         return TripActivityAttributes.ContentState(
             todayText: text(todayTotal),
             balanceText: balance.isZero ? "–" : text(absolute),
-            balanceLabel: balance.isZero ? "Quitt" : (balance.isPositive ? "Du bekommst" : "Du schuldest"),
+            balanceLabel: balance.isZero ? String(localized: "Quitt") : (balance.isPositive ? String(localized: "Du bekommst") : String(localized: "Du schuldest")),
             isOwed: balance.isPositive
         )
     }

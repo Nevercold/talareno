@@ -35,7 +35,7 @@ struct SpendingView: View {
                 return Row(
                     id: total.categoryID?.uuidString ?? "none",
                     categoryID: total.categoryID,
-                    name: category?.name ?? "Ohne Kategorie",
+                    name: category?.displayName ?? String(localized: "Ohne Kategorie"),
                     symbol: category?.symbol ?? "questionmark.circle",
                     money: Money(minorUnits: -total.totalMinor, currency: model.primaryCurrency)
                 )
@@ -140,7 +140,7 @@ struct BudgetRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label(category?.name ?? "Kategorie", systemImage: category?.symbol ?? "tag")
+                Label(category?.displayName ?? String(localized: "Kategorie"), systemImage: category?.symbol ?? "tag")
                 Spacer()
                 if status.isOver {
                     Label("überschritten", systemImage: "exclamationmark.triangle.fill")
@@ -177,7 +177,7 @@ struct BudgetEditor: View {
                 Picker("Kategorie", selection: $draft.categoryID) {
                     Text("Bitte wählen").tag(UUID?.none)
                     ForEach(model.categories.filter { $0.kind == .expense }) { category in
-                        Label(category.name, systemImage: category.symbol).tag(UUID?.some(category.id))
+                        Label(category.displayName, systemImage: category.symbol).tag(UUID?.some(category.id))
                     }
                 }
                 TextField("Betrag pro Monat", text: $draft.amountText, prompt: Text("z. B. 300"))

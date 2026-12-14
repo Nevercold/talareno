@@ -19,7 +19,7 @@ extension AppModel {
             let absolute = (try? balance.isNegative ? balance.negated() : balance) ?? balance
             return WatchPayload.GroupBalance(
                 name: group.name, symbol: group.symbol,
-                label: balance.isZero ? "Quitt" : (balance.isPositive ? "Du bekommst" : "Du schuldest"),
+                label: balance.isZero ? String(localized: "Quitt") : (balance.isPositive ? String(localized: "Du bekommst") : String(localized: "Du schuldest")),
                 amountText: balance.isZero ? "" : absolute.formatted()
             )
         }

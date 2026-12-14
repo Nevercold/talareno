@@ -30,7 +30,7 @@ struct GroupDetailView: View {
                 }
                 if !detail.joinRequests.isEmpty {
                     Section {
-                        Button("\(detail.joinRequests.count) Beitrittsanfrage\(detail.joinRequests.count == 1 ? "" : "n") ansehen",
+                        Button(detail.joinRequests.count == 1 ? "Eine Beitrittsanfrage ansehen" : "\(detail.joinRequests.count) Beitrittsanfragen ansehen",
                                systemImage: "person.crop.circle.badge.questionmark") { showsMembers = true }
                     }
                 }

@@ -87,7 +87,7 @@ struct AddTransactionSheet: View {
                     Picker("Kategorie", selection: $categoryID) {
                         Text("Automatisch").tag(UUID?.none)
                         ForEach(model.categories) { category in
-                            Label(category.name, systemImage: category.symbol).tag(UUID?.some(category.id))
+                            Label(category.displayName, systemImage: category.symbol).tag(UUID?.some(category.id))
                         }
                     }
                 }

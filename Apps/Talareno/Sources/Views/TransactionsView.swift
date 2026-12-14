@@ -108,7 +108,7 @@ struct TransactionRow: View {
                 Text(transaction.counterpartyName ?? transaction.purpose ?? "Umsatz")
                     .lineLimit(1)
                 HStack(spacing: 4) {
-                    Text(category?.name ?? "Ohne Kategorie")
+                    Text(category?.displayName ?? String(localized: "Ohne Kategorie"))
                     if transaction.isPending {
                         Text("· vorgemerkt")
                     }
@@ -138,9 +138,9 @@ struct CategoryMenu: View {
                     model.setCategory(category.id, for: transaction.id)
                 } label: {
                     if category.id == transaction.categoryID {
-                        Label(category.name, systemImage: "checkmark")
+                        Label(category.displayName, systemImage: "checkmark")
                     } else {
-                        Text(category.name)
+                        Text(category.displayName)
                     }
                 }
             }
@@ -187,7 +187,7 @@ struct TransactionDetailView: View {
                     )) {
                         Text("Ohne Kategorie").tag(UUID?.none)
                         ForEach(model.categories) { category in
-                            Label(category.name, systemImage: category.symbol).tag(UUID?.some(category.id))
+                            Label(category.displayName, systemImage: category.symbol).tag(UUID?.some(category.id))
                         }
                     }
                 }
@@ -221,10 +221,10 @@ struct TransactionDetailView: View {
 extension TransactionRecord.Source {
     var title: String {
         switch self {
-        case .manual: "Manuell"
-        case .csv: "CSV-Import"
-        case .camt: "CAMT-Import"
-        case .enableBanking: "Bankverbindung"
+        case .manual: String(localized: "Manuell")
+        case .csv: String(localized: "CSV-Import")
+        case .camt: String(localized: "CAMT-Import")
+        case .enableBanking: String(localized: "Bankverbindung")
         }
     }
 }

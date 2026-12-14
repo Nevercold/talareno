@@ -21,8 +21,8 @@ enum WarrantyReminders {
         guard granted else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "Garantie läuft bald ab"
-        content.body = "Die Garantie für „\(label)“ endet am \(date.formatted(date: .long, time: .omitted))."
+        content.title = String(localized: "Garantie läuft bald ab")
+        content.body = String(localized: "Die Garantie für „\(label)“ endet am \(date.formatted(date: .long, time: .omitted)).")
         content.sound = .default
         var components = Calendar.current.dateComponents([.year, .month, .day], from: fireDate)
         components.hour = 10

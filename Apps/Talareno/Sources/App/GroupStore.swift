@@ -350,10 +350,10 @@ final class GroupStore {
 extension GroupRecord.Kind {
     var title: String {
         switch self {
-        case .trip: "Reise"
-        case .household: "WG / Haushalt"
-        case .couple: "Paar"
-        case .other: "Sonstiges"
+        case .trip: String(localized: "Reise")
+        case .household: String(localized: "WG / Haushalt")
+        case .couple: String(localized: "Paar")
+        case .other: String(localized: "Sonstiges")
         }
     }
 

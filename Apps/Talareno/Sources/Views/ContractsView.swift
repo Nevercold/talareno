@@ -84,11 +84,11 @@ struct ContractRow: View {
 extension RecurringPayment.Cadence {
     var title: String {
         switch self {
-        case .weekly: "Wöchentlich"
-        case .monthly: "Monatlich"
-        case .quarterly: "Vierteljährlich"
-        case .halfYearly: "Halbjährlich"
-        case .yearly: "Jährlich"
+        case .weekly: String(localized: "Wöchentlich")
+        case .monthly: String(localized: "Monatlich")
+        case .quarterly: String(localized: "Vierteljährlich")
+        case .halfYearly: String(localized: "Halbjährlich")
+        case .yearly: String(localized: "Jährlich")
         }
     }
 }

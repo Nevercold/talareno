@@ -261,10 +261,10 @@ final class AppModel {
             categorizeUncategorized()
             cloud.localChangesDidHappen()
             refresh()
-            var text = "\(summary.inserted) Umsätze importiert"
-            if summary.duplicates > 0 { text += ", \(summary.duplicates) bereits vorhanden" }
-            if !result.skipped.isEmpty { text += ", \(result.skipped.count) Zeilen übersprungen" }
-            show(text)
+            var text = String(localized: "\(summary.inserted) Umsätze importiert")
+            if summary.duplicates > 0 { text += String(localized: ", \(summary.duplicates) bereits vorhanden") }
+            if !result.skipped.isEmpty { text += String(localized: ", \(result.skipped.count) Zeilen übersprungen") }
+            show(verbatim: text)
         } catch ImportError.noHeaderFound {
             show("Das Dateiformat wurde nicht erkannt. Exportiere die Umsätze als CSV oder CAMT aus dem Online-Banking.", isError: true)
         } catch ImportError.fileTooLarge {
@@ -308,7 +308,12 @@ final class AppModel {
         pendingAccountChange = nil
     }
 
-    func show(_ text: String, isError: Bool = false) {
+    func show(_ text: String.LocalizationValue, isError: Bool = false) {
+        banner = Banner(text: String(localized: text), isError: isError)
+    }
+
+    /// For text that is already localised (or comes from the system).
+    func show(verbatim text: String, isError: Bool = false) {
         banner = Banner(text: text, isError: isError)
     }
 

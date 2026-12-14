@@ -1,0 +1,4944 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "${amount} € für ${payee} erfassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record ${amount} € for ${payee}"
+          }
+        }
+      }
+    },
+    "%@ entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@?"
+          }
+        }
+      }
+    },
+    "%@ entfernt. Die Gruppe hat einen neuen Schlüssel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ removed. The group has a new key."
+          }
+        }
+      }
+    },
+    "%@ erfasst%@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ erfasst%2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ recorded%@."
+          }
+        }
+      }
+    },
+    "%@ hat bezahlt · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ hat bezahlt · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ paid · %@"
+          }
+        }
+      }
+    },
+    "%@ hat noch keine IBAN hinterlegt. Mit IBAN zeigt Talareno hier einen GiroCode zum Scannen an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hasn’t added an IBAN yet. With an IBAN, Talareno shows a GiroCode to scan here."
+          }
+        }
+      }
+    },
+    "%@ ist jetzt in der Gruppe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is now in the group."
+          }
+        }
+      }
+    },
+    "%@ möchte „%@“ beitreten. Bestätige es unter Mitglieder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ möchte „%2$@“ beitreten. Bestätige es unter Mitglieder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wants to join “%@”. Confirm it under Members."
+          }
+        }
+      }
+    },
+    "%@ pro Monat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        }
+      }
+    },
+    "%@ von %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ von %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@"
+          }
+        }
+      }
+    },
+    "%@ von %@ · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ von %2$@ · %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@ · %@"
+          }
+        }
+      }
+    },
+    "%@ zahlt %@ %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ zahlt %2$@ %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pays %@ %@"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · nächste am %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · nächste am %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · next on %@"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %@"
+          }
+        }
+      }
+    },
+    "%lld Beitrittsanfragen ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View %lld Join Requests"
+          }
+        }
+      }
+    },
+    "%lld Einträge wiederhergestellt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entries restored."
+          }
+        }
+      }
+    },
+    "%lld Personen · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld Personen · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld people · %@"
+          }
+        }
+      }
+    },
+    "%lld Umsätze importiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld transactions imported"
+          }
+        }
+      }
+    },
+    "%lld Umsätze von %@ importiert.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld Umsätze von %2$@ importiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld transactions imported from %@."
+          }
+        }
+      }
+    },
+    "%lld neue Umsätze abgerufen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld new transactions fetched."
+          }
+        }
+      }
+    },
+    ", %lld Zeilen übersprungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", %lld rows skipped"
+          }
+        }
+      }
+    },
+    ", %lld bereits vorhanden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", %lld already present"
+          }
+        }
+      }
+    },
+    "0,00": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.00"
+          }
+        }
+      }
+    },
+    "1 · Schlüssel erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 · Create a key"
+          }
+        }
+      }
+    },
+    "2 · App bei Enable Banking registrieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · Register the app with Enable Banking"
+          }
+        }
+      }
+    },
+    "3 · Bank verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · Connect your bank"
+          }
+        }
+      }
+    },
+    "Abbrechen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Ablehnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decline"
+          }
+        }
+      }
+    },
+    "Ablehnen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declining failed: %@"
+          }
+        }
+      }
+    },
+    "Abos & Verträge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscriptions & Contracts"
+          }
+        }
+      }
+    },
+    "Abruf bei %@ fehlgeschlagen: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Abruf bei %1$@ fehlgeschlagen: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetching from %@ failed: %@"
+          }
+        }
+      }
+    },
+    "Alle Konten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Accounts"
+          }
+        }
+      }
+    },
+    "Alle Umsätze als CSV exportieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export All Transactions as CSV"
+          }
+        }
+      }
+    },
+    "Alle Umsätze dieses Kontos werden auf allen deinen Geräten gelöscht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions of this account will be deleted on all your devices."
+          }
+        }
+      }
+    },
+    "Alle Verträge und Abos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Contracts and Subscriptions"
+          }
+        }
+      }
+    },
+    "Alle als steuerlich relevant markierten Umsätze des Jahres, nach Art gruppiert und summiert – zum Beispiel für deine Steuererklärung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions of the year marked as tax-relevant, grouped by type and totalled – for example for your tax return."
+          }
+        }
+      }
+    },
+    "Alles ausgeglichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All settled up"
+          }
+        }
+      }
+    },
+    "Als Datei sichern oder teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save or Share as File"
+          }
+        }
+      }
+    },
+    "Als bezahlt markieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Paid"
+          }
+        }
+      }
+    },
+    "Als meine Gruppe weiterführen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue as My Group"
+          }
+        }
+      }
+    },
+    "Am %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On %@"
+          }
+        }
+      }
+    },
+    "Am Monatsende voraussichtlich %@. Noch %lld feste Zahlungen erwartet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Am Monatsende voraussichtlich %1$@. Noch %2$lld feste Zahlungen erwartet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected at month end: %@. %lld fixed payments still to come."
+          }
+        }
+      }
+    },
+    "An": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        }
+      }
+    },
+    "Andere Währung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Currency"
+          }
+        }
+      }
+    },
+    "Anderer iCloud-Account": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Different iCloud Account"
+          }
+        }
+      }
+    },
+    "Anfangssaldo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening Balance"
+          }
+        }
+      }
+    },
+    "Angaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
+    "Anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Anmeldung abgebrochen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in cancelled."
+          }
+        }
+      }
+    },
+    "Anzahl und Größe der gespeicherten Einträge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number and size of stored entries"
+          }
+        }
+      }
+    },
+    "App-Sperre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock"
+          }
+        }
+      }
+    },
+    "Apple sieht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple sees"
+          }
+        }
+      }
+    },
+    "Application-ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application ID"
+          }
+        }
+      }
+    },
+    "Art": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Auf dem Beleg wurden keine Positionen erkannt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No items were found on the receipt."
+          }
+        }
+      }
+    },
+    "Aufteilung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        }
+      }
+    },
+    "Aus Zwischenablage einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste from Clipboard"
+          }
+        }
+      }
+    },
+    "Ausfüllen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill In"
+          }
+        }
+      }
+    },
+    "Ausgabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense"
+          }
+        }
+      }
+    },
+    "Ausgabe erfassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Expense"
+          }
+        }
+      }
+    },
+    "Ausgabe schnell erfassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Expense"
+          }
+        }
+      }
+    },
+    "Ausgaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses"
+          }
+        }
+      }
+    },
+    "Ausgaben nach Kategorie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending by Category"
+          }
+        }
+      }
+    },
+    "Ausgleich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settle Up"
+          }
+        }
+      }
+    },
+    "Ausgleichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settle Up"
+          }
+        }
+      }
+    },
+    "Automatisch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        }
+      }
+    },
+    "Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        }
+      }
+    },
+    "Backup & Export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup & Export"
+          }
+        }
+      }
+    },
+    "Backup konnte nicht erstellt werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup could not be created: %@"
+          }
+        }
+      }
+    },
+    "Backup wiederherstellen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup…"
+          }
+        }
+      }
+    },
+    "Bank": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank"
+          }
+        }
+      }
+    },
+    "Bank suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Banks"
+          }
+        }
+      }
+    },
+    "Bankanbindung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank Connection"
+          }
+        }
+      }
+    },
+    "Banken laden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load Banks"
+          }
+        }
+      }
+    },
+    "Bankverbindung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank Connection"
+          }
+        }
+      }
+    },
+    "Bankverbindung (Enable Banking)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank Connection (Enable Banking)"
+          }
+        }
+      }
+    },
+    "Bargeld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash"
+          }
+        }
+      }
+    },
+    "Bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Bei „Email for data protection matters“ trägst du deine eigene E-Mail-Adresse ein. Als Letztes das Zertifikat aus Schritt 1 einfügen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For “Email for data protection matters”, enter your own email address. Finally, paste the certificate from step 1."
+          }
+        }
+      }
+    },
+    "Beispieldaten ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Sample Data"
+          }
+        }
+      }
+    },
+    "Beispieldaten entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Sample Data"
+          }
+        }
+      }
+    },
+    "Beispieldaten entfernt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample data removed"
+          }
+        }
+      }
+    },
+    "Beispieldaten geladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample data loaded"
+          }
+        }
+      }
+    },
+    "Beispieldaten laden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load Sample Data"
+          }
+        }
+      }
+    },
+    "Beispiele": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Examples"
+          }
+        }
+      }
+    },
+    "Beitreten fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joining failed: %@"
+          }
+        }
+      }
+    },
+    "Beitritt angefragt. Sobald der Besitzer bestätigt, erscheint die Gruppe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request sent. The group appears as soon as the owner confirms."
+          }
+        }
+      }
+    },
+    "Beleg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt"
+          }
+        }
+      }
+    },
+    "Beleg hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Receipt"
+          }
+        }
+      }
+    },
+    "Beleg konnte nicht angezeigt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The receipt could not be displayed."
+          }
+        }
+      }
+    },
+    "Beleg konnte nicht gespeichert werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The receipt could not be saved: %@"
+          }
+        }
+      }
+    },
+    "Beleg scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan Receipt"
+          }
+        }
+      }
+    },
+    "Beleg wird gelesen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading receipt…"
+          }
+        }
+      }
+    },
+    "Belege": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipts"
+          }
+        }
+      }
+    },
+    "Bestätigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        }
+      }
+    },
+    "Bestätigen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirming failed: %@"
+          }
+        }
+      }
+    },
+    "Betrag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "Betrag in %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount in %@"
+          }
+        }
+      }
+    },
+    "Betrag in Euro, z. B. 12,50": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount in euros, e.g. 12.50"
+          }
+        }
+      }
+    },
+    "Betrag pro Monat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount per Month"
+          }
+        }
+      }
+    },
+    "Betrag zurücklegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Aside Amount"
+          }
+        }
+      }
+    },
+    "Beträge sind in Talareno verborgen. Öffne die App, um sie zu sehen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts are hidden in Talareno. Open the app to see them."
+          }
+        }
+      }
+    },
+    "Beträge verbergen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Amounts"
+          }
+        }
+      }
+    },
+    "Beträge verborgen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts hidden"
+          }
+        }
+      }
+    },
+    "Beträge zeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Amounts"
+          }
+        }
+      }
+    },
+    "Beträge, Namen, Verwendungszwecke, Kategorien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts, names, references, categories"
+          }
+        }
+      }
+    },
+    "Bezahlt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid"
+          }
+        }
+      }
+    },
+    "Bezahlt in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid in"
+          }
+        }
+      }
+    },
+    "Bezahlt von": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid by"
+          }
+        }
+      }
+    },
+    "Bis Monatsende": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until Month End"
+          }
+        }
+      }
+    },
+    "Bis zu einem Datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By a Date"
+          }
+        }
+      }
+    },
+    "Bisherige Ausgaben bleiben erhalten. Nutzt die Person die App, bekommt die Gruppe einen neuen Schlüssel und sie sieht keine neuen Einträge mehr.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing expenses are kept. If the person uses the app, the group gets a new key and they no longer see new entries."
+          }
+        }
+      }
+    },
+    "Bitte wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please Choose"
+          }
+        }
+      }
+    },
+    "Budget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget"
+          }
+        }
+      }
+    },
+    "Budget festlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Budget"
+          }
+        }
+      }
+    },
+    "Budget löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Budget"
+          }
+        }
+      }
+    },
+    "Budgets": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budgets"
+          }
+        }
+      }
+    },
+    "Budgets im %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budgets in %@"
+          }
+        }
+      }
+    },
+    "CAMT-Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CAMT Import"
+          }
+        }
+      }
+    },
+    "CSV-Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV Import"
+          }
+        }
+      }
+    },
+    "CloudKit-Schema (Development) angelegt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudKit schema (Development) created."
+          }
+        }
+      }
+    },
+    "Code %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code %@"
+          }
+        }
+      }
+    },
+    "Danke! Das hilft wirklich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you! That really helps."
+          }
+        }
+      }
+    },
+    "Das Anmeldefenster konnte nicht geöffnet werden. Die Verknüpfung mit wltr.digital ist auf diesem Gerät noch nicht bestätigt – versuch es später erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in window could not be opened. The association with wltr.digital is not yet confirmed on this device – try again later."
+          }
+        }
+      }
+    },
+    "Das Backup enthält alle Konten, Umsätze, Kategorien und Budgets, verschlüsselt mit deinem Passwort. Ohne dieses Passwort kann es niemand öffnen – auch wir nicht. Belege sind noch nicht enthalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains all accounts, transactions, categories and budgets, encrypted with your password. Without this password nobody can open it – not even us. Receipts are not included yet."
+          }
+        }
+      }
+    },
+    "Das Dateiformat wurde nicht erkannt. Exportiere die Umsätze als CSV oder CAMT aus dem Online-Banking.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file format was not recognised. Export your transactions as CSV or CAMT from online banking."
+          }
+        }
+      }
+    },
+    "Das bin ich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That’s Me"
+          }
+        }
+      }
+    },
+    "Datei auswählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose File"
+          }
+        }
+      }
+    },
+    "Datei gesichert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File saved."
+          }
+        }
+      }
+    },
+    "Datei konnte nicht geöffnet werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be opened: %@"
+          }
+        }
+      }
+    },
+    "Daten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
+    "Daten auf diesem Gerät behalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Data on This Device"
+          }
+        }
+      }
+    },
+    "Daten konnten nicht geladen werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data could not be loaded: %@"
+          }
+        }
+      }
+    },
+    "Daten von diesem Gerät entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Data from This Device"
+          }
+        }
+      }
+    },
+    "Datenschutzerklärung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Dein Code: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your code: %@"
+          }
+        }
+      }
+    },
+    "Dein Name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Name"
+          }
+        }
+      }
+    },
+    "Dein Name in der Gruppe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Name in the Group"
+          }
+        }
+      }
+    },
+    "Deine Apple-ID und dass du Talareno nutzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Apple Account and that you use Talareno"
+          }
+        }
+      }
+    },
+    "Deine Daten werden auf dem Gerät verschlüsselt, bevor sie in iCloud gespeichert werden. Weder Apple noch wltr.digital können sie lesen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data is encrypted on your device before it is stored in iCloud. Neither Apple nor wltr.digital can read it."
+          }
+        }
+      }
+    },
+    "Deine IBAN (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your IBAN (optional)"
+          }
+        }
+      }
+    },
+    "Depot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investment Account"
+          }
+        }
+      }
+    },
+    "Der Beleg konnte nicht gelesen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The receipt could not be read."
+          }
+        }
+      }
+    },
+    "Der Besitzer der Gruppe muss deinen Beitritt bestätigen. Er sieht denselben Code.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The group owner has to confirm your request. They see the same code."
+          }
+        }
+      }
+    },
+    "Der Besitzer hat die Gruppe gelöscht. Du kannst deine Kopie mit allen Ausgaben als neue Gruppe weiterführen und die anderen neu einladen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The owner deleted the group. You can continue your copy with all expenses as a new group and invite the others again."
+          }
+        }
+      }
+    },
+    "Der Besitzer hat die Gruppe gelöscht. Du siehst deine letzte Kopie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The owner deleted the group. You’re seeing your last copy."
+          }
+        }
+      }
+    },
+    "Der GiroCode füllt Empfänger, IBAN, Betrag und Verwendungszweck in deiner Banking-App aus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The GiroCode fills in recipient, IBAN, amount and reference in your banking app."
+          }
+        }
+      }
+    },
+    "Der Rückblick konnte nicht berechnet werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The review could not be calculated."
+          }
+        }
+      }
+    },
+    "Der alte Schlüssel wird gelöscht. Du musst das neue Zertifikat bei Enable Banking hochladen, bevor Abrufe wieder funktionieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The old key will be deleted. You need to upload the new certificate to Enable Banking before fetching works again."
+          }
+        }
+      }
+    },
+    "Die Bank erlaubt nur wenige Abrufe pro Tag. Versuche es in ein paar Stunden erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank allows only a few fetches per day. Try again in a few hours."
+          }
+        }
+      }
+    },
+    "Die Bank hat die Freigabe abgelehnt: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank declined the authorisation: %@"
+          }
+        }
+      }
+    },
+    "Die Bank hat keine Konten geliefert. Prüfe, ob du das Konto im Enable Banking Control Panel verknüpft hast.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank returned no accounts. Check that you linked the account in the Enable Banking control panel."
+          }
+        }
+      }
+    },
+    "Die Datei ist zu groß (maximal 20 MB).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is too large (maximum 20 MB)."
+          }
+        }
+      }
+    },
+    "Die Datei ist zu groß (maximal 25 MB).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is too large (maximum 25 MB)."
+          }
+        }
+      }
+    },
+    "Die Daten in iCloud bleiben erhalten. Möchtest du die lokale Kopie auf diesem Gerät behalten?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data in iCloud is kept. Do you want to keep the local copy on this device?"
+          }
+        }
+      }
+    },
+    "Die Freigabe für %@ ist abgelaufen. Verbinde die Bank erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The authorisation for %@ has expired. Connect the bank again."
+          }
+        }
+      }
+    },
+    "Die Freigabe für %@ ist abgelaufen. Verbinde die Bank in den Einstellungen erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The authorisation for %@ has expired. Connect the bank again in Settings."
+          }
+        }
+      }
+    },
+    "Die Freigabe ist abgelaufen. Verbinde die Bank erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The authorisation has expired. Connect the bank again."
+          }
+        }
+      }
+    },
+    "Die Garantie für „%@“ endet am %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Die Garantie für „%1$@“ endet am %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The warranty for “%@” ends on %@."
+          }
+        }
+      }
+    },
+    "Die Gruppe verschwindet bei allen Mitgliedern. Sie können ihre Kopie als eigene Gruppe weiterführen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The group disappears for all members. They can continue their copy as their own group."
+          }
+        }
+      }
+    },
+    "Die Gruppe wird von deinen Geräten entfernt. Die anderen behalten alle Einträge.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The group is removed from your devices. The others keep all entries."
+          }
+        }
+      }
+    },
+    "Die IBAN scheint nicht korrekt zu sein. Prüfe die Eingabe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The IBAN doesn’t seem to be correct. Check your input."
+          }
+        }
+      }
+    },
+    "Die Rückmeldung der Bank war ungültig oder zu alt. Starte die Verbindung erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank’s response was invalid or too old. Start the connection again."
+          }
+        }
+      }
+    },
+    "Die iCloud-Schlüssel wurden zurückgesetzt. Deine Daten werden von diesem Gerät neu hochgeladen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iCloud keys were reset. Your data is being uploaded again from this device."
+          }
+        }
+      }
+    },
+    "Die wenigsten Überweisungen, mit denen alle quitt sind. Tippe auf eine Zahlung, um sie zu begleichen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fewest transfers that settle everyone up. Tap a payment to settle it."
+          }
+        }
+      }
+    },
+    "Diese Daten werden auf dem Gerät mit deinem eigenen Schlüssel verschlüsselt, bevor sie in iCloud landen – auch ohne „Erweiterten Datenschutz“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This data is encrypted on your device with your own key before it reaches iCloud – even without “Advanced Data Protection”."
+          }
+        }
+      }
+    },
+    "Diesen Monat noch keine Ausgaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses this month yet"
+          }
+        }
+      }
+    },
+    "Dieser Betrag konnte nicht gelesen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This amount could not be read."
+          }
+        }
+      }
+    },
+    "Dieser Einladungslink ist ungültig oder unvollständig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This invitation link is invalid or incomplete."
+          }
+        }
+      }
+    },
+    "Dieses Dateiformat wird nicht unterstützt. Erlaubt sind JPEG, PNG, HEIC und PDF.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file format isn’t supported. JPEG, PNG, HEIC and PDF are allowed."
+          }
+        }
+      }
+    },
+    "Du bekommst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You get"
+          }
+        }
+      }
+    },
+    "Du bist der Gruppe beigetreten. Wähle unter „Mitglieder“, wer du bist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You joined the group. Choose who you are under “Members”."
+          }
+        }
+      }
+    },
+    "Du bist jetzt Mitglied. Falls dich schon jemand eingetragen hat, wähle unter Mitglieder „Das bin ich“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re now a member. If someone already added you, choose “That’s Me” under Members."
+          }
+        }
+      }
+    },
+    "Du bist nicht mehr Mitglied von „%@“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re no longer a member of “%@”."
+          }
+        }
+      }
+    },
+    "Du schuldest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You owe"
+          }
+        }
+      }
+    },
+    "Eine Beitrittsanfrage ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View One Join Request"
+          }
+        }
+      }
+    },
+    "Einige Daten warten noch auf den Schlüssel aus dem iCloud-Schlüsselbund. Das löst sich meist von selbst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some data is still waiting for its key from iCloud Keychain. This usually resolves itself."
+          }
+        }
+      }
+    },
+    "Einkauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groceries"
+          }
+        }
+      }
+    },
+    "Einladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite"
+          }
+        }
+      }
+    },
+    "Einladungslink erstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Invitation Link"
+          }
+        }
+      }
+    },
+    "Einladungslink konnte nicht erstellt werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation link could not be created: %@"
+          }
+        }
+      }
+    },
+    "Einladungslink teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Invitation Link"
+          }
+        }
+      }
+    },
+    "Einstellungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Einzahlungen gehen in die Reisekasse; Ausgaben, bei denen die Reisekasse bezahlt, werden daraus beglichen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deposits go into the shared pot; expenses paid by the pot are covered from it."
+          }
+        }
+      }
+    },
+    "Empfänger": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipient"
+          }
+        }
+      }
+    },
+    "Empfänger, Zweck, Betrag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipient, reference, amount"
+          }
+        }
+      }
+    },
+    "Enable Banking Control Panel öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Enable Banking Control Panel"
+          }
+        }
+      }
+    },
+    "Enable Banking meldet Fehler %lld%@: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Enable Banking meldet Fehler %1$lld%2$@: %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Banking reports error %lld%@: %@"
+          }
+        }
+      }
+    },
+    "Enable Banking und deine Bank sehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Banking and your bank see"
+          }
+        }
+      }
+    },
+    "Energie & Nebenkosten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energy & Utilities"
+          }
+        }
+      }
+    },
+    "Entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Entfernen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removing failed: %@"
+          }
+        }
+      }
+    },
+    "Entnehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdraw"
+          }
+        }
+      }
+    },
+    "Entsperren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "Entwurf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft"
+          }
+        }
+      }
+    },
+    "Erst nach deiner Bestätigung kann die Person die Gruppe entschlüsseln. Wenn du sichergehen willst, vergleicht den Code: Er steht auch auf ihrem Gerät.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only after you confirm can the person decrypt the group. To be sure, compare the code: it’s also shown on their device."
+          }
+        }
+      }
+    },
+    "Erwartet aus erkannten Verträgen und Abos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expected from detected contracts and subscriptions."
+          }
+        }
+      }
+    },
+    "Erzeuge zuerst einen Schlüssel und trage die Application-ID ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First create a key and enter the application ID."
+          }
+        }
+      }
+    },
+    "Essen & Trinken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Food & Drink"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Export fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed: %@"
+          }
+        }
+      }
+    },
+    "Falsches Passwort oder beschädigte Datei.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong password or damaged file."
+          }
+        }
+      }
+    },
+    "Fertig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Fixkosten pro Monat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed Costs per Month"
+          }
+        }
+      }
+    },
+    "Foto auswählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Photo"
+          }
+        }
+      }
+    },
+    "Frage zu deinen Finanzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question about your finances"
+          }
+        }
+      }
+    },
+    "Fragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask"
+          }
+        }
+      }
+    },
+    "Fragen an deine Finanzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Your Finances"
+          }
+        }
+      }
+    },
+    "Fragt beim Öffnen nach Face ID, Touch ID oder dem Gerätecode.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks for Face ID, Touch ID or your device passcode when opening."
+          }
+        }
+      }
+    },
+    "Freigabe bis %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorised until %@"
+          }
+        }
+      }
+    },
+    "Freizeit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leisure"
+          }
+        }
+      }
+    },
+    "Für Steuerberatung oder Tabellenkalkulation. Die CSV-Datei ist nicht verschlüsselt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For your tax adviser or a spreadsheet. The CSV file is not encrypted."
+          }
+        }
+      }
+    },
+    "Für alle löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete for Everyone"
+          }
+        }
+      }
+    },
+    "Für eine Prognose brauche ich zuerst Umsätze.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I need transactions first to make a forecast."
+          }
+        }
+      }
+    },
+    "Für wen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For Whom"
+          }
+        }
+      }
+    },
+    "Garantie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warranty"
+          }
+        }
+      }
+    },
+    "Garantie bis %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warranty until %@"
+          }
+        }
+      }
+    },
+    "Garantie läuft bald ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warranty ending soon"
+          }
+        }
+      }
+    },
+    "Gegenseite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counterparty"
+          }
+        }
+      }
+    },
+    "Gehalt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salary"
+          }
+        }
+      }
+    },
+    "Gesamt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Gesamt im %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total in %@"
+          }
+        }
+      }
+    },
+    "Gesundheit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health"
+          }
+        }
+      }
+    },
+    "GiroCode für die Überweisung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GiroCode for the transfer"
+          }
+        }
+      }
+    },
+    "Girokonto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking Account"
+          }
+        }
+      }
+    },
+    "Gruppe anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Group"
+          }
+        }
+      }
+    },
+    "Gruppe archivieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive Group"
+          }
+        }
+      }
+    },
+    "Gruppe für alle löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Group for Everyone"
+          }
+        }
+      }
+    },
+    "Gruppe für alle löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete group for everyone?"
+          }
+        }
+      }
+    },
+    "Gruppe konnte nicht angelegt werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The group could not be created: %@"
+          }
+        }
+      }
+    },
+    "Gruppe nicht gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Not Found"
+          }
+        }
+      }
+    },
+    "Gruppe verlassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave Group"
+          }
+        }
+      }
+    },
+    "Gruppe verlassen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave group?"
+          }
+        }
+      }
+    },
+    "Gruppe weiterführen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue Group…"
+          }
+        }
+      }
+    },
+    "Gruppe wieder aktivieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivate Group"
+          }
+        }
+      }
+    },
+    "Gruppen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      }
+    },
+    "Größte Ausgabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largest Expense"
+          }
+        }
+      }
+    },
+    "Halbjährlich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every Six Months"
+          }
+        }
+      }
+    },
+    "Hinweise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "IBAN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IBAN"
+          }
+        }
+      }
+    },
+    "Ich bin neu in der Gruppe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’m New in This Group"
+          }
+        }
+      }
+    },
+    "Import fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import failed: %@"
+          }
+        }
+      }
+    },
+    "Importiere einen Kontoauszug (CSV oder CAMT) aus deinem Online-Banking oder trage einen Umsatz ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a statement (CSV or CAMT) from your online banking or add a transaction."
+          }
+        }
+      }
+    },
+    "Importieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "Importieren in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Into"
+          }
+        }
+      }
+    },
+    "In %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@"
+          }
+        }
+      }
+    },
+    "In die Kasse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into the Pot"
+          }
+        }
+      }
+    },
+    "In die Kasse einzahlen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay into the Pot"
+          }
+        }
+      }
+    },
+    "In welches Konto importieren?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import into which account?"
+          }
+        }
+      }
+    },
+    "Jetzt abrufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch Now"
+          }
+        }
+      }
+    },
+    "Jährlich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
+          }
+        }
+      }
+    },
+    "Jährliche und quartalsweise Zahlungen sind auf den Monat umgerechnet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly and quarterly payments are converted to a monthly amount."
+          }
+        }
+      }
+    },
+    "Kassenstand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pot Balance"
+          }
+        }
+      }
+    },
+    "Kategorie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "Keine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Keine Garantie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Warranty"
+          }
+        }
+      }
+    },
+    "Keine neuen Umsätze.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new transactions."
+          }
+        }
+      }
+    },
+    "Keine wiederkehrenden Zahlungen mehr in diesem Monat erwartet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more recurring payments expected this month."
+          }
+        }
+      }
+    },
+    "Komm in unsere Gruppe „%@“ in Talareno.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join our group “%@” in Talareno."
+          }
+        }
+      }
+    },
+    "Konten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts"
+          }
+        }
+      }
+    },
+    "Konten, Salden und Umsätze, die du abrufst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts, balances and transactions you fetch"
+          }
+        }
+      }
+    },
+    "Konto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        }
+      }
+    },
+    "Konto anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Account"
+          }
+        }
+      }
+    },
+    "Konto löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account"
+          }
+        }
+      }
+    },
+    "Konto und alle Umsätze löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account and All Transactions"
+          }
+        }
+      }
+    },
+    "Konto „%@“ löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account “%@”?"
+          }
+        }
+      }
+    },
+    "Kontoauszug importieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Statement"
+          }
+        }
+      }
+    },
+    "Kontoauszug importieren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Statement…"
+          }
+        }
+      }
+    },
+    "Kontodaten, Belege, Notizen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account data, receipts, notes"
+          }
+        }
+      }
+    },
+    "Kontostand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance"
+          }
+        }
+      }
+    },
+    "Kontostand am Monatsende": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance at Month End"
+          }
+        }
+      }
+    },
+    "Kontostand gesamt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Balance"
+          }
+        }
+      }
+    },
+    "Kontostand vor dem ersten erfassten Umsatz. Negativ mit Minus, z. B. -120,00.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance before the first recorded transaction. Negative with a minus, e.g. -120.00."
+          }
+        }
+      }
+    },
+    "Kontostandprognose bis Monatsende": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance Forecast to Month End"
+          }
+        }
+      }
+    },
+    "Kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Kredit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loan"
+          }
+        }
+      }
+    },
+    "Kredite und Kreditkarten zählen als Schulden. Depots trägst du als Konto mit aktuellem Wert ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loans and credit cards count as debts. Add investment accounts as an account with their current value."
+          }
+        }
+      }
+    },
+    "Kreditkarte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit Card"
+          }
+        }
+      }
+    },
+    "Kunden- oder Vertragsnummer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customer or Contract Number"
+          }
+        }
+      }
+    },
+    "Kurs: 1 %@ = … %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Kurs: 1 %1$@ = … %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate: 1 %@ = … %@"
+          }
+        }
+      }
+    },
+    "Kündigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel Contract"
+          }
+        }
+      }
+    },
+    "Kündigung %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancellation %@"
+          }
+        }
+      }
+    },
+    "Kündigung entwerfen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft Cancellation"
+          }
+        }
+      }
+    },
+    "Lebensmittel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groceries"
+          }
+        }
+      }
+    },
+    "Lege ein Konto an und importiere einen Kontoauszug als CSV oder CAMT – oder sieh dir die App mit Beispieldaten an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an account and import a statement as CSV or CAMT – or explore the app with sample data."
+          }
+        }
+      }
+    },
+    "Lege eine Reise, WG oder Gruppe an, lade andere ein und teilt eure Ausgaben. Talareno rechnet aus, wer wem wie viel schuldet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a trip, shared flat or group, invite others and split your expenses. Talareno works out who owes whom how much."
+          }
+        }
+      }
+    },
+    "Lege in Talareno zuerst ein Konto an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First add an account in Talareno."
+          }
+        }
+      }
+    },
+    "Lege zuerst ein Konto an, in das die Umsätze importiert werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First add an account to import the transactions into."
+          }
+        }
+      }
+    },
+    "Live-Aktivität beenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End Live Activity"
+          }
+        }
+      }
+    },
+    "Live-Aktivität starten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Live Activity"
+          }
+        }
+      }
+    },
+    "Läuft mit Apple Intelligence vollständig auf deinem Gerät. Beträge stammen direkt aus deinen Daten; Formulierungen können trotzdem ungenau sein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs entirely on your device with Apple Intelligence. Amounts come straight from your data; the wording can still be imprecise."
+          }
+        }
+      }
+    },
+    "Löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Manuell": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        }
+      }
+    },
+    "Markierte Umsätze landen im Steuer-Export unter Einstellungen › Backup & Export. Keine Steuerberatung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marked transactions appear in the tax export under Settings › Backup & Export. Not tax advice."
+          }
+        }
+      }
+    },
+    "Mit Apple Intelligence formulieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write with Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Mit Enable Banking ruft Talareno deine Umsätze direkt bei deiner Bank ab – ohne Server dazwischen. Dafür legst du einmalig ein eigenes, kostenloses Enable-Banking-Konto an. Rechne mit etwa zehn Minuten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Enable Banking, Talareno fetches your transactions directly from your bank – with no server in between. For this you create your own free Enable Banking account once. Allow about ten minutes."
+          }
+        }
+      }
+    },
+    "Mit deiner IBAN können die anderen dir per GiroCode Geld überweisen. Sie ist nur für Mitglieder dieser Gruppe sichtbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With your IBAN, the others can send you money via GiroCode. It’s only visible to members of this group."
+          }
+        }
+      }
+    },
+    "Mit der Banking-App scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan with Your Banking App"
+          }
+        }
+      }
+    },
+    "Mit iCloud synchronisieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync with iCloud"
+          }
+        }
+      }
+    },
+    "Mitglieder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members"
+          }
+        }
+      }
+    },
+    "Mitglieder & Einladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Members & Invite"
+          }
+        }
+      }
+    },
+    "Mobilität": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transport"
+          }
+        }
+      }
+    },
+    "Monatlich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly"
+          }
+        }
+      }
+    },
+    "Monatliches Budget für eine Kategorie festlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a monthly budget for a category"
+          }
+        }
+      }
+    },
+    "Möchten beitreten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Want to Join"
+          }
+        }
+      }
+    },
+    "Möglicherweise doppelt abgebucht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possibly charged twice"
+          }
+        }
+      }
+    },
+    "Nach Kategorie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Category"
+          }
+        }
+      }
+    },
+    "Nach „Register“ zeigt Enable Banking die ID deiner App. Verknüpfe danach im Control Panel deine Konten („Activate by linking accounts“) – nur verknüpfte Konten liefern Daten. Das gibt der App nur die Erlaubnis; die Umsätze holst du in Schritt 3.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After “Register”, Enable Banking shows your app’s ID. Then link your accounts in the control panel (“Activate by linking accounts”) – only linked accounts deliver data. This only grants permission; you fetch the transactions in step 3."
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        }
+      }
+    },
+    "Nettovermögen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net Worth"
+          }
+        }
+      }
+    },
+    "Neu beginnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Over"
+          }
+        }
+      }
+    },
+    "Neue Ausgabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Expense"
+          }
+        }
+      }
+    },
+    "Neue Gruppe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Group"
+          }
+        }
+      }
+    },
+    "Neuen Schlüssel erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create New Key"
+          }
+        }
+      }
+    },
+    "Neuen Schlüssel erzeugen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a new key?"
+          }
+        }
+      }
+    },
+    "Neuen Umsatz eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a New Transaction"
+          }
+        }
+      }
+    },
+    "Neuer Spartopf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Savings Goal"
+          }
+        }
+      }
+    },
+    "Neuer Umsatz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Transaction"
+          }
+        }
+      }
+    },
+    "Neues Budget": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Budget"
+          }
+        }
+      }
+    },
+    "Neues Konto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Account"
+          }
+        }
+      }
+    },
+    "Nicht verfügbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Available"
+          }
+        }
+      }
+    },
+    "Noch keine Ausgaben. Tippe auf + und trage die erste ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses yet. Tap + to add the first one."
+          }
+        }
+      }
+    },
+    "Noch keine Gruppen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Groups Yet"
+          }
+        }
+      }
+    },
+    "Noch keine Umsätze": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Transactions Yet"
+          }
+        }
+      }
+    },
+    "Noch keine Verträge erkannt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Contracts Detected Yet"
+          }
+        }
+      }
+    },
+    "Noch nichts aufzuteilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to split yet"
+          }
+        }
+      }
+    },
+    "Nur auf deinen Geräten lesbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readable only on your devices"
+          }
+        }
+      }
+    },
+    "Nur der Besitzer kann Mitglieder mit App entfernen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the owner can remove members who use the app."
+          }
+        }
+      }
+    },
+    "Nur wenn du die optionale Bankverbindung nutzt. Technisch notwendig, weil die Daten von deiner Bank kommen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only if you use the optional bank connection. Technically necessary because the data comes from your bank."
+          }
+        }
+      }
+    },
+    "Nutzungsbedingungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Use"
+          }
+        }
+      }
+    },
+    "Ohne Kategorie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncategorised"
+          }
+        }
+      }
+    },
+    "Optional. Ohne Bankverbindung importierst du Kontoauszüge als CSV oder CAMT.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Without a bank connection you import statements as CSV or CAMT."
+          }
+        }
+      }
+    },
+    "PDF-Beleg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF Receipt"
+          }
+        }
+      }
+    },
+    "Paar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couple"
+          }
+        }
+      }
+    },
+    "Papierkorb": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trash"
+          }
+        }
+      }
+    },
+    "Passwort (mind. %lld Zeichen)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password (at least %lld characters)"
+          }
+        }
+      }
+    },
+    "Passwort des Backups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Password"
+          }
+        }
+      }
+    },
+    "Passwort wiederholen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat Password"
+          }
+        }
+      }
+    },
+    "Person ohne App hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Person Without the App"
+          }
+        }
+      }
+    },
+    "Position": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item"
+          }
+        }
+      }
+    },
+    "Position hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Item"
+          }
+        }
+      }
+    },
+    "Positionen ergeben %@. Die Differenz (z. B. Trinkgeld) wird anteilig verteilt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items add up to %@. The difference (e.g. a tip) is split proportionally."
+          }
+        }
+      }
+    },
+    "Preiserhöhungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price Increases"
+          }
+        }
+      }
+    },
+    "Pro Person": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per Person"
+          }
+        }
+      }
+    },
+    "Pro Tag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per Day"
+          }
+        }
+      }
+    },
+    "Prognose": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forecast"
+          }
+        }
+      }
+    },
+    "Prüfe Empfängeradresse, Fristen und Vertragsnummer. Talareno verschickt nichts – du sendest das Schreiben selbst. Das ist keine Rechtsberatung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the recipient address, notice periods and contract number. Talareno sends nothing – you send the letter yourself. This is not legal advice."
+          }
+        }
+      }
+    },
+    "Quellcode (MPL-2.0)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source Code (MPL-2.0)"
+          }
+        }
+      }
+    },
+    "Quelle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        }
+      }
+    },
+    "Quitt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settled"
+          }
+        }
+      }
+    },
+    "Rechne …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating…"
+          }
+        }
+      }
+    },
+    "Reise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trip"
+          }
+        }
+      }
+    },
+    "Reisekasse anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Shared Pot"
+          }
+        }
+      }
+    },
+    "Reisen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        }
+      }
+    },
+    "Restaurant & Café": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurants & Cafés"
+          }
+        }
+      }
+    },
+    "Rückblick": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review"
+          }
+        }
+      }
+    },
+    "Rückblick: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review: %@"
+          }
+        }
+      }
+    },
+    "Scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan"
+          }
+        }
+      }
+    },
+    "Schema anlegen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating the schema failed: %@"
+          }
+        }
+      }
+    },
+    "Schlüssel erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Key"
+          }
+        }
+      }
+    },
+    "Schlüssel liegt sicher im Schlüsselbund": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key is stored securely in the keychain"
+          }
+        }
+      }
+    },
+    "Schulden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debts"
+          }
+        }
+      }
+    },
+    "Senden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Shopping": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shopping"
+          }
+        }
+      }
+    },
+    "Sicherheit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security"
+          }
+        }
+      }
+    },
+    "Sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Sichern fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving failed: %@"
+          }
+        }
+      }
+    },
+    "So sehen dich die anderen. Ausgaben in anderen Währungen rechnest du beim Eintragen in die Gruppenwährung um.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is how the others see you. Expenses in other currencies are converted to the group currency when you add them."
+          }
+        }
+      }
+    },
+    "Sobald Umsätze da sind, siehst du hier, wofür dein Geld ausgegeben wird.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once there are transactions, you’ll see here what your money is spent on."
+          }
+        }
+      }
+    },
+    "Sonstige Einnahmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Income"
+          }
+        }
+      }
+    },
+    "Sonstiges": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Sparkonto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings Account"
+          }
+        }
+      }
+    },
+    "Spartöpfe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings Goals"
+          }
+        }
+      }
+    },
+    "Speichern fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving failed: %@"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Steuer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax"
+          }
+        }
+      }
+    },
+    "Steuerjahr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax Year"
+          }
+        }
+      }
+    },
+    "Steuerlich relevant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax Relevant"
+          }
+        }
+      }
+    },
+    "Steuerrelevante Umsätze exportieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Tax-Relevant Transactions"
+          }
+        }
+      }
+    },
+    "Suche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        }
+      }
+    },
+    "Suche nach Empfänger, Verwendungszweck, IBAN oder Betrag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by recipient, reference, IBAN or amount."
+          }
+        }
+      }
+    },
+    "Symbol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol"
+          }
+        }
+      }
+    },
+    "Sync pausiert: Dein iCloud-Speicher ist voll. Du kannst lokal weiterarbeiten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync paused: your iCloud storage is full. You can keep working locally."
+          }
+        }
+      }
+    },
+    "Sync-Fehler: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync error: %@"
+          }
+        }
+      }
+    },
+    "Synchronisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        }
+      }
+    },
+    "Talareno erkennt Abos und Verträge automatisch, sobald eine Zahlung mindestens dreimal regelmäßig vorkommt (jährliche ab zweimal).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno detects subscriptions and contracts automatically once a payment occurs regularly at least three times (yearly ones from twice)."
+          }
+        }
+      }
+    },
+    "Talareno ist gesperrt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno Is Locked"
+          }
+        }
+      }
+    },
+    "Talareno ist kostenlos, ohne Werbung und ohne Abo. Wenn dir die App hilft, kannst du die Entwicklung mit einem Trinkgeld unterstützen. Es schaltet nichts frei – alles bleibt für alle gleich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno is free, with no ads and no subscription. If the app helps you, you can support its development with a tip. It unlocks nothing – everything stays the same for everyone."
+          }
+        }
+      }
+    },
+    "Talareno unterstützen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support Talareno"
+          }
+        }
+      }
+    },
+    "Talareno.pem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno.pem"
+          }
+        }
+      }
+    },
+    "Talareno: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno: %@"
+          }
+        }
+      }
+    },
+    "Teilen oder senden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share or Send"
+          }
+        }
+      }
+    },
+    "Teurer geworden: +%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price increased: +%@"
+          }
+        }
+      }
+    },
+    "Tippen zum Kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to Copy"
+          }
+        }
+      }
+    },
+    "Trennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        }
+      }
+    },
+    "Trägt eine Ausgabe in dein erstes Konto ein. Die Kategorie wird automatisch vorgeschlagen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds an expense to your first account. The category is suggested automatically."
+          }
+        }
+      }
+    },
+    "Umbuchung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer"
+          }
+        }
+      }
+    },
+    "Umsatz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction"
+          }
+        }
+      }
+    },
+    "Umsatz gelöscht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction deleted"
+          }
+        }
+      }
+    },
+    "Umsätze": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
+    "Umsätze durchsuchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search Transactions"
+          }
+        }
+      }
+    },
+    "Unterkunft": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accommodation"
+          }
+        }
+      }
+    },
+    "Unternehmungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activities"
+          }
+        }
+      }
+    },
+    "Unterwegs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting Around"
+          }
+        }
+      }
+    },
+    "Verbindung fehlgeschlagen (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection failed (%@)."
+          }
+        }
+      }
+    },
+    "Verbraucht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumed"
+          }
+        }
+      }
+    },
+    "Verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        }
+      }
+    },
+    "Verlassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        }
+      }
+    },
+    "Verlassen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaving failed: %@"
+          }
+        }
+      }
+    },
+    "Vermögen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assets"
+          }
+        }
+      }
+    },
+    "Verschlüsseltes Backup sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Encrypted Backup"
+          }
+        }
+      }
+    },
+    "Versicherungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "Verträge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contracts"
+          }
+        }
+      }
+    },
+    "Verwendungszweck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference"
+          }
+        }
+      }
+    },
+    "Vierteljährlich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quarterly"
+          }
+        }
+      }
+    },
+    "Von": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "Von %@ auf %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Von %1$@ auf %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %@ to %@"
+          }
+        }
+      }
+    },
+    "Von iCloud abgemeldet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed Out of iCloud"
+          }
+        }
+      }
+    },
+    "Vorhandene Daten bleiben erhalten; Einträge aus dem Backup werden ergänzt oder aktualisiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing data is kept; entries from the backup are added or updated."
+          }
+        }
+      }
+    },
+    "WG / Haushalt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared Flat / Household"
+          }
+        }
+      }
+    },
+    "Wann Einträge geändert wurden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When entries were changed"
+          }
+        }
+      }
+    },
+    "Warte auf Bestätigung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Confirmation"
+          }
+        }
+      }
+    },
+    "Was Apple über dich sieht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Apple Sees About You"
+          }
+        }
+      }
+    },
+    "Was andere sehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Others See"
+          }
+        }
+      }
+    },
+    "Weiterführen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuing failed: %@"
+          }
+        }
+      }
+    },
+    "Welcher Umsatz zu welchem Konto gehört": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which transaction belongs to which account"
+          }
+        }
+      }
+    },
+    "Wer zahlt ein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who Pays In"
+          }
+        }
+      }
+    },
+    "Wiederherstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "Wiederherstellen fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring failed: %@"
+          }
+        }
+      }
+    },
+    "Willkommen bei Talareno": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Talareno"
+          }
+        }
+      }
+    },
+    "Wofür?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What For?"
+          }
+        }
+      }
+    },
+    "Wohnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Housing"
+          }
+        }
+      }
+    },
+    "Wähle deine Bank und melde dich dort an. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your bank and sign in there. Talareno then loads the last 90 days of transactions and keeps them up to date."
+          }
+        }
+      }
+    },
+    "Wähle „Production“ und „Generate outside the browser and import public certificate“. Übernimm dann diese Werte – in der Reihenfolge des Formulars:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Production” and “Generate outside the browser and import public certificate”. Then copy these values – in the order of the form:"
+          }
+        }
+      }
+    },
+    "Währung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "Wöchentlich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly"
+          }
+        }
+      }
+    },
+    "Zahlung eingetragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment recorded"
+          }
+        }
+      }
+    },
+    "Zeitraum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "Zertifikat anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Certificate"
+          }
+        }
+      }
+    },
+    "Zertifikat kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Certificate"
+          }
+        }
+      }
+    },
+    "Zertifikat kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificate Copied"
+          }
+        }
+      }
+    },
+    "Ziel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        }
+      }
+    },
+    "Zuletzt abgerufen %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last fetched %@"
+          }
+        }
+      }
+    },
+    "Zum Beispiel 300 € für Lebensmittel. Talareno zeigt dir, wie viel davon noch übrig ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example €300 for groceries. Talareno shows you how much of it is left."
+          }
+        }
+      }
+    },
+    "Zum Beispiel für den nächsten Urlaub oder ein neues Fahrrad. Talareno zeigt dir, wie viel du monatlich zurücklegen solltest.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example for your next holiday or a new bike. Talareno shows you how much to set aside each month."
+          }
+        }
+      }
+    },
+    "Zum Beitreten muss die iCloud-Synchronisation eingeschaltet sein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync must be turned on to join."
+          }
+        }
+      }
+    },
+    "Zum Einladen muss die iCloud-Synchronisation eingeschaltet sein (Einstellungen).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync must be turned on to invite people (Settings)."
+          }
+        }
+      }
+    },
+    "Zurücklegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Aside"
+          }
+        }
+      }
+    },
+    "du": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you"
+          }
+        }
+      }
+    },
+    "du bekommst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you get"
+          }
+        }
+      }
+    },
+    "du schuldest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you owe"
+          }
+        }
+      }
+    },
+    "eingetragen von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "added by %@"
+          }
+        }
+      }
+    },
+    "erreicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reached"
+          }
+        }
+      }
+    },
+    "iCloud-Sync konnte nicht gestartet werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync could not be started: %@"
+          }
+        }
+      }
+    },
+    "mit Beleg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with receipt"
+          }
+        }
+      }
+    },
+    "ohne App": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "without app"
+          }
+        }
+      }
+    },
+    "ohne Details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no details"
+          }
+        }
+      }
+    },
+    "wltr.digital": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wltr.digital"
+          }
+        }
+      }
+    },
+    "wltr.digital betreibt keinen Server mit deinen Daten. Beim Verbinden einer Bank sieht nur der Webhoster der Rückleitungsseite einen einmaligen Code und deine IP-Adresse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wltr.digital runs no server with your data. When you connect a bank, only the web host of the return page sees a one-time code and your IP address."
+          }
+        }
+      }
+    },
+    "z. B. 1500": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 1500"
+          }
+        }
+      }
+    },
+    "z. B. 300": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 300"
+          }
+        }
+      }
+    },
+    "z. B. 45 € Tanken bei Aral gestern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. €45 fuel at Shell yesterday"
+          }
+        }
+      }
+    },
+    "z. B. Abendessen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Dinner"
+          }
+        }
+      }
+    },
+    "z. B. Girokonto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Checking"
+          }
+        }
+      }
+    },
+    "z. B. Mallorca 2027": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Mallorca 2027"
+          }
+        }
+      }
+    },
+    "z. B. Urlaub 2027": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Holiday 2027"
+          }
+        }
+      }
+    },
+    "· vorgemerkt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· pending"
+          }
+        }
+      }
+    },
+    "Öffnet Talareno direkt in der Schnellerfassung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Talareno directly in quick entry."
+          }
+        }
+      }
+    },
+    "Über Nachrichten bestätigst du jeden Beitritt selbst. Ein Einladungslink enthält den Schlüssel: Wer ihn hat, kann sofort beitreten – teile ihn nur mit den Leuten, die dazugehören.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via Messages you confirm every request yourself. An invitation link contains the key: anyone who has it can join right away – share it only with the people who belong."
+          }
+        }
+      }
+    },
+    "Über Nachrichten einladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite via Messages"
+          }
+        }
+      }
+    },
+    "Über Talareno": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Talareno"
+          }
+        }
+      }
+    },
+    "Übersicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        }
+      }
+    },
+    "überschritten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "exceeded"
+          }
+        }
+      }
+    },
+    "„%@“ gehört jetzt dir. Lade die anderen neu ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is now yours. Invite the others again."
+          }
+        }
+      }
+    },
+    "„%@“ wurde vom Besitzer gelöscht. Du kannst die Gruppe selbst weiterführen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” was deleted by its owner. You can continue the group yourself."
+          }
+        }
+      }
+    },
+    "„Verbraucht“ ist der eigene Anteil an allen Ausgaben. Der Ausgleich gleicht die Differenz aus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Consumed” is your own share of all expenses. Settling up evens out the difference."
+          }
+        }
+      }
+    },
+    "•••": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "•••"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
