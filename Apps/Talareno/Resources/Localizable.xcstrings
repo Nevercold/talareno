@@ -2544,6 +2544,16 @@
         }
       }
     },
+    "Für dieses Konto gibt es noch keine Umsätze.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account has no transactions yet."
+          }
+        }
+      }
+    },
     "Für eine Prognose brauche ich zuerst Umsätze.": {
       "localizations": {
         "en": {
@@ -3095,12 +3105,32 @@
         }
       }
     },
+    "Konto bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Account"
+          }
+        }
+      }
+    },
     "Konto löschen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete Account"
+          }
+        }
+      }
+    },
+    "Konto nicht gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account Not Found"
           }
         }
       }
@@ -4214,6 +4244,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Key is stored securely in the keychain"
+          }
+        }
+      }
+    },
+    "Schlüssel und Bankanmeldung bleiben auf dem Gerät, auf dem du sie einrichtest. Die Umsätze kommen über iCloud auf alle deine Geräte – richte die Verbindung deshalb nur auf einem Gerät ein, zum Beispiel auf dem iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key and the bank login stay on the device where you set them up. Transactions reach all your devices through iCloud – so set up the connection on one device only, for example your iPhone."
           }
         }
       }

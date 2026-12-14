@@ -117,8 +117,8 @@ struct OverviewView: View {
     private var accountsSection: some View {
         Section("Konten") {
             ForEach(model.accounts) { account in
-                Button {
-                    editingAccount = account
+                NavigationLink {
+                    AccountTransactionsView(accountID: account.id)
                 } label: {
                     HStack {
                         Image(systemName: account.kind.symbol)
@@ -141,7 +141,9 @@ struct OverviewView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .contextMenu {
+                    Button("Konto bearbeiten", systemImage: "pencil") { editingAccount = account }
+                }
             }
         }
     }

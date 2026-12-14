@@ -28,6 +28,10 @@ struct EnableBankingSetupView: View {
             Section {
                 Text("Mit Enable Banking ruft Talareno deine Umsätze direkt bei deiner Bank ab – ohne Server dazwischen. Dafür legst du einmalig ein eigenes, kostenloses Enable-Banking-Konto an. Rechne mit etwa zehn Minuten.")
                     .font(.callout)
+            } footer: {
+                if bank.links.isEmpty {
+                    Text("Schlüssel und Bankanmeldung bleiben auf dem Gerät, auf dem du sie einrichtest. Die Umsätze kommen über iCloud auf alle deine Geräte – richte die Verbindung deshalb nur auf einem Gerät ein, zum Beispiel auf dem iPhone.")
+                }
             }
 
             if !bank.links.isEmpty {

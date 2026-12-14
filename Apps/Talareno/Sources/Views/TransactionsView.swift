@@ -51,6 +51,52 @@ struct TransactionsView: View {
     }
 }
 
+/// One account: its balance and only its transactions. Editing the account is a toolbar action.
+struct AccountTransactionsView: View {
+    @Environment(AppModel.self) private var model
+    let accountID: UUID
+    @State private var editing: Account?
+
+    var body: some View {
+        Group {
+            if let account = model.account(accountID) {
+                let transactions = model.transactions.filter { $0.accountID == accountID }
+                if transactions.isEmpty {
+                    ContentUnavailableView("Noch keine Umsätze", systemImage: "list.bullet.rectangle",
+                                           description: Text("Für dieses Konto gibt es noch keine Umsätze."))
+                } else {
+                    TransactionList(transactions: transactions)
+                        .safeAreaInset(edge: .top) {
+                            if let balance = model.balances[accountID] {
+                                HStack {
+                                    Text("Kontostand").foregroundStyle(.secondary)
+                                    Spacer()
+                                    MoneyText(money: balance, showsSign: false, colorsIncome: false)
+                                        .font(.title3.weight(.semibold))
+                                }
+                                .padding(.horizontal)
+                                .padding(.vertical, 8)
+                                .background(.bar)
+                            }
+                        }
+                }
+            } else {
+                ContentUnavailableView("Konto nicht gefunden", systemImage: "questionmark.folder")
+            }
+        }
+        .navigationTitle(model.account(accountID)?.name ?? "")
+        .toolbar {
+            if let account = model.account(accountID) {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Bearbeiten", systemImage: "pencil") { editing = account }
+                }
+            }
+        }
+        .sheet(item: $editing) { AccountEditor(account: $0) }
+        .banner(model)
+    }
+}
+
 /// Transactions grouped by day, newest first.
 struct TransactionList: View {
     @Environment(AppModel.self) private var model
