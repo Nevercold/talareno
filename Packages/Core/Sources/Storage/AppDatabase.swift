@@ -168,6 +168,11 @@ public final class AppDatabase: Sendable {
             }
         }
         registerGroupMigration(&migrator)
+        migrator.registerMigration("v8-account-total") { db in
+            try db.alter(table: "account") { t in
+                t.add(column: "includeInTotal", .boolean).notNull().defaults(to: true)
+            }
+        }
         return migrator
     }
 }

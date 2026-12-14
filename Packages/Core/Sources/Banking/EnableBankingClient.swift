@@ -75,6 +75,13 @@ public struct EnableBankingClient: Sendable {
         let _: EmptyResponse = try await send("sessions/\(Self.escape(id))", method: "DELETE", body: Optional<SessionRequest>.none, context: .background)
     }
 
+    /// Name, IBAN and stable hash of one account of a session (for links made before accounts were split).
+    public func accountDetails(uid: String, context: FetchContext) async throws -> SessionAccount {
+        let d: AccountDetailsResponse = try await get("accounts/\(Self.escape(uid))/details", context: context)
+        return SessionAccount(uid: uid, accountID: d.accountID, name: d.name, currency: d.currency, product: d.product,
+                              details: d.details, cashAccountType: d.cashAccountType, identificationHash: d.identificationHash)
+    }
+
     public func balances(accountUID: String, context: FetchContext) async throws -> [Balance] {
         let list: BalanceList = try await get("accounts/\(Self.escape(accountUID))/balances", context: context)
         return list.balances

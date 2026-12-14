@@ -38,6 +38,39 @@ extension AppDatabase {
         }
     }
 
+    /// The account a bank account belongs to: by Enable Banking's stable hash, else by IBAN.
+    public func account(identificationHash: String?, iban: String?) throws -> Account? {
+        try writer.read { db in
+            if let identificationHash, !identificationHash.isEmpty,
+               let match = try Account.filter(Column("bankIdentificationHash") == identificationHash).fetchOne(db) {
+                return match
+            }
+            if let iban = iban.map(IBAN.normalize), !iban.isEmpty {
+                return try Account.filter(Column("iban") == iban).fetchOne(db)
+            }
+            return nil
+        }
+    }
+
+    /// Moves transactions with the given import fingerprints from one account to another, keeping
+    /// categories, notes and receipts. Used to split a bank link that used to import into one account.
+    @discardableResult
+    public func reassignTransactions(fingerprints: Set<String>, from source: UUID, to target: UUID) throws -> Int {
+        guard source != target, !fingerprints.isEmpty else { return 0 }
+        return try writer.write { db in
+            let records = try TransactionRecord
+                .filter(Column("accountID") == source && fingerprints.contains(Column("fingerprint")))
+                .fetchAll(db)
+            for var record in records {
+                record.accountID = target
+                record.updatedAt = Date()
+                try record.update(db)
+                try markDirty(db, type: "Transaction", id: record.id)
+            }
+            return records.count
+        }
+    }
+
     public func deleteAccount(id: UUID) throws {
         try writer.write { db in
             let transactionIDs = try UUID.fetchAll(db, sql: #"SELECT id FROM "transaction" WHERE accountID = ?"#, arguments: [id])

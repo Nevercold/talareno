@@ -75,15 +75,18 @@ final class AppModel {
 
     var primaryCurrency: Currency { accounts.first?.currency ?? .eur }
 
+    /// Accounts counted in total balance, net worth and forecast.
+    var totalAccounts: [Account] { accounts.filter(\.includeInTotal) }
+
     var totalBalance: Money? {
-        let values = accounts.compactMap { balances[$0.id] }.filter { $0.currency == primaryCurrency }
+        let values = totalAccounts.compactMap { balances[$0.id] }.filter { $0.currency == primaryCurrency }
         return try? Money.sum(values, currency: primaryCurrency)
     }
 
     /// Assets minus liabilities over all accounts in the primary currency.
     var netWorth: NetWorth {
         NetWorth.make(
-            balances: accounts.compactMap { account in balances[account.id].map { (account.kind, $0) } },
+            balances: totalAccounts.compactMap { account in balances[account.id].map { (account.kind, $0) } },
             currency: primaryCurrency
         )
     }

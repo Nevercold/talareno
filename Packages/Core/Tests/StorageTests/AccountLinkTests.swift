@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MPL-2.0
+
+import Foundation
+import Importing
+import Money
+import Testing
+@testable import Storage
+
+@Suite struct AccountLinkTests {
+    let day = BankDate(year: 2027, month: 3, day: 10)!
+
+    func entry(_ cents: Int64, _ purpose: String) -> ImportedTransaction {
+        ImportedTransaction(bookingDate: day, amount: Money(minorUnits: cents, currency: .eur), purpose: purpose)
+    }
+
+    @Test func includeInTotalDefaultsOnAndSurvivesOldPayloads() throws {
+        let db = try AppDatabase.inMemory()
+        var account = Account(name: "Gemeinschaftskonto")
+        #expect(account.includeInTotal)
+        account.includeInTotal = false
+        try db.save(account)
+        #expect(try db.accounts().first?.includeInTotal == false)
+
+        // A device without the field syncs a payload without the key.
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Account(name: "Alt"))) as! [String: Any]
+        json.removeValue(forKey: "includeInTotal")
+        let decoded = try JSONDecoder().decode(Account.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded.includeInTotal)
+    }
+
+    @Test func matchesByHashThenIBAN() throws {
+        let db = try AppDatabase.inMemory()
+        var hashed = Account(name: "Spaces")
+        hashed.bankIdentificationHash = "h1"
+        let byIBAN = Account(name: "Giro", iban: "DE89 3704 0044 0532 0130 00")
+        try db.save(hashed)
+        try db.save(byIBAN)
+        #expect(try db.account(identificationHash: "h1", iban: nil)?.id == hashed.id)
+        #expect(try db.account(identificationHash: "unknown", iban: "de89370400440532013000")?.id == byIBAN.id)
+        #expect(try db.account(identificationHash: nil, iban: nil) == nil)
+    }
+
+    @Test func reassignMovesOnlyMatchingFingerprints() throws {
+        let db = try AppDatabase.inMemory()
+        let merged = Account(name: "N26")
+        let space = Account(name: "Urlaub")
+        try db.save(merged)
+        try db.save(space)
+        let main = entry(-1_000, "REWE"), saving = entry(5_000, "Sparen")
+        try db.importTransactions([main, saving], into: merged.id, source: .enableBanking)
+
+        #expect(try db.reassignTransactions(fingerprints: [saving.fingerprint], from: merged.id, to: space.id) == 1)
+        #expect(try db.transactions(accountID: merged.id).map(\.fingerprint) == [main.fingerprint])
+        // Importing the space afterwards finds the moved booking as a duplicate.
+        let summary = try db.importTransactions([saving], into: space.id, source: .enableBanking)
+        #expect(summary.inserted == 0 && summary.duplicates == 1)
+    }
+}

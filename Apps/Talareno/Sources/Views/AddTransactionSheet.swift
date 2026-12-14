@@ -299,6 +299,11 @@ struct AccountEditor: View {
                 } footer: {
                     Text("Kontostand vor dem ersten erfassten Umsatz. Negativ mit Minus, z. B. -120,00.")
                 }
+                Section {
+                    Toggle("In Gesamtsumme einbeziehen", isOn: $account.includeInTotal)
+                } footer: {
+                    Text("Ausgeschaltet zählt das Konto weder im Kontostand oben noch in Vermögen und Monatsprognose – etwa für ein Gemeinschafts- oder Geschäftskonto. Seine Umsätze bleiben sichtbar.")
+                }
                 if let iban = account.iban, !iban.isEmpty, !IBAN.isValid(iban) {
                     Section {
                         Label("Die IBAN scheint nicht korrekt zu sein. Prüfe die Eingabe.", systemImage: "exclamationmark.triangle")

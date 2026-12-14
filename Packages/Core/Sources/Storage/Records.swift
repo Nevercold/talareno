@@ -21,10 +21,33 @@ public struct Account: Codable, Hashable, Identifiable, Sendable, FetchableRecor
     public var bankIdentificationHash: String?
     public var openingBalanceMinor: Int64
     public var isArchived: Bool
+    /// Counted in the total balance, net worth and forecast. Off for e.g. a shared or business account.
+    public var includeInTotal: Bool
     public var createdAt: Date
     public var updatedAt: Date
 
     public static let databaseTableName = "account"
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, kind, currencyCode, iban, bankName, bankIdentificationHash, openingBalanceMinor
+        case isArchived, includeInTotal, createdAt, updatedAt
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        currencyCode = try c.decode(String.self, forKey: .currencyCode)
+        iban = try c.decodeIfPresent(String.self, forKey: .iban)
+        bankName = try c.decodeIfPresent(String.self, forKey: .bankName)
+        bankIdentificationHash = try c.decodeIfPresent(String.self, forKey: .bankIdentificationHash)
+        openingBalanceMinor = try c.decode(Int64.self, forKey: .openingBalanceMinor)
+        isArchived = try c.decode(Bool.self, forKey: .isArchived)
+        includeInTotal = try c.decodeIfPresent(Bool.self, forKey: .includeInTotal) ?? true
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        updatedAt = try c.decode(Date.self, forKey: .updatedAt)
+    }
 
     public init(id: UUID = UUID(), name: String, kind: Kind = .checking, currency: Currency = .eur, iban: String? = nil, bankName: String? = nil, openingBalance: Int64 = 0, now: Date = Date()) {
         self.id = id
@@ -36,6 +59,7 @@ public struct Account: Codable, Hashable, Identifiable, Sendable, FetchableRecor
         self.bankIdentificationHash = nil
         self.openingBalanceMinor = openingBalance
         self.isArchived = false
+        self.includeInTotal = true
         self.createdAt = now
         self.updatedAt = now
     }

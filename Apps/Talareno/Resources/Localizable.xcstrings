@@ -173,6 +173,16 @@
         }
       }
     },
+    "%@ · nicht in Summe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · not in total"
+          }
+        }
+      }
+    },
     "%@ · nächste am %@": {
       "localizations": {
         "de": {
@@ -247,6 +257,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld entries restored."
+          }
+        }
+      }
+    },
+    "%lld Konten von %@ verbunden, %lld Umsätze importiert.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld Konten von %2$@ verbunden, %3$lld Umsätze importiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld accounts from %@ connected, %lld transactions imported."
           }
         }
       }
@@ -762,6 +788,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filled in – please check."
+          }
+        }
+      }
+    },
+    "Ausgeschaltet zählt das Konto weder im Kontostand oben noch in Vermögen und Monatsprognose – etwa für ein Gemeinschafts- oder Geschäftskonto. Seine Umsätze bleiben sichtbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When off, the account counts neither in the balance at the top nor in net worth and the month-end forecast – for example a joint or business account. Its transactions stay visible."
           }
         }
       }
@@ -2721,22 +2757,22 @@
         }
       }
     },
-    "Importieren in": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import Into"
-          }
-        }
-      }
-    },
     "In %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "In %@"
+          }
+        }
+      }
+    },
+    "In Gesamtsumme einbeziehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include in total"
           }
         }
       }
@@ -3513,6 +3549,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New Account"
+          }
+        }
+      }
+    },
+    "Nicht in Summe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in total"
           }
         }
       }
@@ -4670,6 +4716,16 @@
         }
       }
     },
+    "Wird beim nächsten Abruf in einzelne Konten aufgeteilt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be split into separate accounts on the next refresh"
+          }
+        }
+      }
+    },
     "Wofür?": {
       "localizations": {
         "en": {
@@ -4690,12 +4746,12 @@
         }
       }
     },
-    "Wähle deine Bank und melde dich dort an. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.": {
+    "Wähle deine Bank und melde dich dort an. Jedes freigegebene Konto – auch Unterkonten wie Spaces oder Tagesgeld – bekommt ein eigenes Konto in Talareno; Konten mit gleicher IBAN werden wiederverwendet. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your bank and sign in there. Talareno then loads the last 90 days of transactions and keeps them up to date."
+            "value": "Choose your bank and sign in there. Every account you share – including sub-accounts such as Spaces or savings – gets its own account in Talareno; accounts with the same IBAN are reused. Talareno then loads the last 90 days of transactions and keeps them up to date."
           }
         }
       }

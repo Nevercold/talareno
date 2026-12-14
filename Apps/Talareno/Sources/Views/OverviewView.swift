@@ -128,12 +128,16 @@ struct OverviewView: View {
                         VStack(alignment: .leading) {
                             Text(account.name).foregroundStyle(.primary)
                             if let bank = account.bankName {
-                                Text(bank).font(.footnote).foregroundStyle(.secondary)
+                                Text(account.includeInTotal ? bank : String(localized: "\(bank) · nicht in Summe"))
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            } else if !account.includeInTotal {
+                                Text("Nicht in Summe").font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if let balance = model.balances[account.id] {
                             MoneyText(money: balance, showsSign: false, colorsIncome: false)
+                                .foregroundStyle(account.includeInTotal ? .primary : .secondary)
                         }
                     }
                 }

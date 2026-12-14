@@ -4,6 +4,7 @@ import AuthenticationServices
 import Banking
 import Foundation
 import Importing
+import Money
 import Observation
 import Storage
 import SwiftUI
@@ -22,20 +23,25 @@ final class BankConnector {
     static let redirectURL = URL(string: "https://wltr.digital/talareno/eb/callback")!
 
     /// A linked bank session (no secrets: uids are useless without the signing key).
+    /// Every bank account of the session imports into its own Talareno account (`accounts`, uid → account).
     struct Link: Codable, Hashable, Identifiable {
         var id: String { sessionID }
         let sessionID: String
         let bankName: String
         let validUntil: Date?
         let accountUIDs: [String]
-        let targetAccountID: UUID
+        var accounts: [String: UUID]?
+        /// Links made before accounts were split imported everything into this one account.
+        var targetAccountID: UUID?
         var lastFetch: Date?
         var budget: FetchBudget
+
+        var accountIDs: [UUID] { accountUIDs.compactMap { accounts?[$0] } }
+        var needsSplit: Bool { accounts == nil }
     }
 
     private struct Pending: Codable {
         let authorization: PendingAuthorization
-        let targetAccountID: UUID
     }
 
     private(set) var links: [Link] = []
@@ -67,10 +73,10 @@ final class BankConnector {
     // MARK: Login
 
     /// Starts the login and waits for the redirect inside the web authentication session.
-    func connect(bank: ASPSP, into accountID: UUID, using session: WebAuthenticationSession) async {
+    func connect(bank: ASPSP, using session: WebAuthenticationSession) async {
         await run {
             let client = try client()
-            let pending = Pending(authorization: try PendingAuthorization(bankName: bank.name, country: bank.country), targetAccountID: accountID)
+            let pending = Pending(authorization: try PendingAuthorization(bankName: bank.name, country: bank.country))
             savePending(pending)
             let validity = TimeInterval(bank.maximumConsentValidity ?? 90 * 86_400)
             let auth = try await client.startAuthorization(
@@ -105,16 +111,84 @@ final class BankConnector {
             return
         }
         let validUntil = session.access?.validUntil.flatMap { try? Date($0, strategy: .iso8601) }
+        let bankName = pending.authorization.bankName
+        // A reconnect replaces the old session of this bank; a merged legacy account is split up.
+        let previous = links.filter { $0.bankName == bankName && $0.needsSplit }
         var link = Link(
-            sessionID: session.sessionID, bankName: pending.authorization.bankName, validUntil: validUntil,
-            accountUIDs: session.accounts.map(\.uid), targetAccountID: pending.targetAccountID, lastFetch: nil, budget: FetchBudget()
+            sessionID: session.sessionID, bankName: bankName, validUntil: validUntil,
+            accountUIDs: session.accounts.map(\.uid), accounts: nil,
+            targetAccountID: previous.compactMap(\.targetAccountID).first, lastFetch: nil, budget: FetchBudget()
         )
-        let inserted = try await fetch(&link, client: client, days: 90)
-        links.removeAll { $0.targetAccountID == link.targetAccountID }
+        link.accounts = try resolveAccounts(session.accounts, bankName: bankName, legacy: link.targetAccountID)
+        link.targetAccountID = nil
+        let inserted = try await fetch(&link, client: client, days: 90, legacy: previous.compactMap(\.targetAccountID).first)
+        // Replace earlier sessions that covered the same accounts (a second login at the same bank stays).
+        let newAccounts = Set(link.accountIDs)
+        let replaced = Set(previous.map(\.sessionID))
+        links.removeAll { replaced.contains($0.sessionID) || !newAccounts.isDisjoint(with: $0.accountIDs) }
         links.append(link)
         saveLinks()
-        status = String(localized: "\(inserted) Umsätze von \(link.bankName) importiert.")
+        let count = session.accounts.count
+        status = count == 1
+            ? String(localized: "\(inserted) Umsätze von \(bankName) importiert.")
+            : String(localized: "\(count) Konten von \(bankName) verbunden, \(inserted) Umsätze importiert.")
         model?.show(verbatim: status!)
+    }
+
+    /// Finds or creates one Talareno account per bank account: by stable hash, then IBAN; the first
+    /// unmatched account of a legacy (merged) link keeps the old account so its history stays put.
+    private func resolveAccounts(_ bankAccounts: [SessionAccount], bankName: String, legacy: UUID?) throws -> [String: UUID] {
+        guard let model else { return [:] }
+        var result: [String: UUID] = [:]
+        var legacy = legacy.flatMap { id in model.accounts.contains { $0.id == id } ? id : nil }
+        let names = bankAccounts.map { $0.displayName ?? bankName }
+        for (index, bankAccount) in bankAccounts.enumerated() {
+            var account: Account
+            if let existing = try model.database.account(identificationHash: bankAccount.identificationHash, iban: bankAccount.accountID?.iban) {
+                account = existing
+            } else if let id = legacy, var existing = model.account(id) {
+                legacy = nil
+                if existing.name == bankName, let name = bankAccount.displayName { existing.name = name }
+                account = existing
+            } else {
+                var name = names[index]
+                if names.filter({ $0 == name }).count > 1, let suffix = bankAccount.ibanSuffix { name += " ··\(suffix)" }
+                account = Account(
+                    name: name, kind: Self.kind(of: bankAccount),
+                    currency: bankAccount.currency.flatMap(Currency.init(code:)) ?? .eur,
+                    iban: bankAccount.accountID?.iban, bankName: bankName
+                )
+            }
+            if account.bankIdentificationHash == nil { account.bankIdentificationHash = bankAccount.identificationHash }
+            if account.iban == nil, let iban = bankAccount.accountID?.iban { account.iban = IBAN.normalize(iban) }
+            if account.bankName == nil { account.bankName = bankName }
+            try model.database.save(account)
+            result[bankAccount.uid] = account.id
+        }
+        model.refresh()
+        return result
+    }
+
+    private static func kind(of account: SessionAccount) -> Account.Kind {
+        switch account.cashAccountType?.uppercased() {
+        case "SVGS", "MOMA": return .savings
+        case "CARD": return .creditCard
+        case "LOAN", "MGLD": return .loan
+        default:
+            let text = (account.displayName ?? "").lowercased()
+            if ["tagesgeld", "sparkonto", "sparbuch", "saving", "space"].contains(where: text.contains) { return .savings }
+            if ["kredit", "credit"].contains(where: text.contains) { return .creditCard }
+            return .checking
+        }
+    }
+
+    /// Links made before accounts were split: look up each account's details once and split the history.
+    private func split(_ link: inout Link, client: EnableBankingClient) async throws {
+        var bankAccounts: [SessionAccount] = []
+        for uid in link.accountUIDs {
+            bankAccounts.append(try await client.accountDetails(uid: uid, context: .background))
+        }
+        link.accounts = try resolveAccounts(bankAccounts, bankName: link.bankName, legacy: link.targetAccountID)
     }
 
     // MARK: Refresh
@@ -133,7 +207,10 @@ final class BankConnector {
             }
             guard userInitiated || link.budget.canFetchInBackground(on: Date()) else { continue }
             do {
-                total += try await fetch(&link, client: client, days: 14)
+                if link.needsSplit { try await split(&link, client: client) }
+                let legacy = link.targetAccountID
+                total += try await fetch(&link, client: client, days: legacy == nil ? 14 : 90, legacy: legacy)
+                link.targetAccountID = nil
             } catch BankingError.rateLimited(let retryAfter) {
                 link.budget.recordRateLimit(until: retryAfter)
             } catch BankingError.sessionExpired {
@@ -160,15 +237,29 @@ final class BankConnector {
         links.compactMap(\.validUntil).min().map { Calendar.current.dateComponents([.day], from: Date(), to: $0).day ?? 0 }
     }
 
-    private func fetch(_ link: inout Link, client: EnableBankingClient, days: Int) async throws -> Int {
+    /// Imports each bank account into its own Talareno account. With `legacy`, bookings that were merged
+    /// into that account are first moved to the account they belong to (keeping categories and receipts).
+    private func fetch(_ link: inout Link, client: EnableBankingClient, days: Int, legacy: UUID? = nil) async throws -> Int {
+        guard let model, let accounts = link.accounts else { return 0 }
         let from = Calendar.current.date(byAdding: .day, value: -days, to: link.lastFetch ?? Date())
-        var imported: [ImportedTransaction] = []
+        var batches: [(UUID, [ImportedTransaction])] = []
         for uid in link.accountUIDs {
-            imported += try await client.transactions(accountUID: uid, from: from, context: .background).map { try $0.importedTransaction() }
+            guard let accountID = accounts[uid] else { continue }
+            let imported = try await client.transactions(accountUID: uid, from: from, context: .background).map { try $0.importedTransaction() }
+            batches.append((accountID, imported))
+        }
+        if let legacy {
+            for (accountID, imported) in batches {
+                try model.database.reassignTransactions(fingerprints: Set(imported.map(\.fingerprint)), from: legacy, to: accountID)
+            }
         }
         link.budget.recordBackgroundFetch(on: Date())
         link.lastFetch = Date()
-        return try model?.importFromBank(imported, into: link.targetAccountID).inserted ?? 0
+        var inserted = 0
+        for (accountID, imported) in batches {
+            inserted += try model.importFromBank(imported, into: accountID).inserted
+        }
+        return inserted
     }
 
     // MARK: Persistence & helpers

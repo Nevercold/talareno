@@ -16,7 +16,6 @@ struct EnableBankingSetupView: View {
     @State private var certificatePEM: String?
     @State private var banks: [ASPSP] = []
     @State private var bankFilter = ""
-    @State private var targetAccountID: UUID?
     @State private var confirmsNewKey = false
     @State private var copiedCertificate = false
     @State private var copiedFieldID: String?
@@ -39,6 +38,12 @@ struct EnableBankingSetupView: View {
                             Group {
                                 if let validUntil = link.validUntil {
                                     Text("Freigabe bis \(validUntil.formatted(date: .abbreviated, time: .omitted))")
+                                }
+                                let names = link.accountIDs.compactMap { model.account($0)?.name }
+                                if !names.isEmpty {
+                                    Text(names.formatted(.list(type: .and)))
+                                } else if link.needsSplit {
+                                    Text("Wird beim nächsten Abruf in einzelne Konten aufgeteilt")
                                 }
                                 if let lastFetch = link.lastFetch {
                                     Text("Zuletzt abgerufen \(lastFetch.formatted(.relative(presentation: .named)))")
@@ -114,10 +119,6 @@ struct EnableBankingSetupView: View {
             }
 
             Section {
-                Picker("Importieren in", selection: $targetAccountID) {
-                    Text("Neues Konto").tag(UUID?.none)
-                    ForEach(model.accounts) { Text($0.name).tag(UUID?.some($0.id)) }
-                }
                 if banks.isEmpty {
                     Button("Banken laden", action: loadBanks)
                         .disabled(!bank.isConfigured)
@@ -125,15 +126,14 @@ struct EnableBankingSetupView: View {
                     TextField("Bank suchen", text: $bankFilter)
                     ForEach(banks.filter { bankFilter.isEmpty || $0.name.localizedStandardContains(bankFilter) }.prefix(50), id: \.self) { aspsp in
                         Button(aspsp.name) {
-                            let accountID = targetAccountID ?? newAccount(for: aspsp)
-                            Task { await bank.connect(bank: aspsp, into: accountID, using: webAuthenticationSession) }
+                            Task { await bank.connect(bank: aspsp, using: webAuthenticationSession) }
                         }
                     }
                 }
             } header: {
                 Text("3 · Bank verbinden")
             } footer: {
-                Text("Wähle deine Bank und melde dich dort an. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.")
+                Text("Wähle deine Bank und melde dich dort an. Jedes freigegebene Konto – auch Unterkonten wie Spaces oder Tagesgeld – bekommt ein eigenes Konto in Talareno; Konten mit gleicher IBAN werden wiederverwendet. Danach lädt Talareno die Umsätze der letzten 90 Tage und hält sie aktuell.")
             }
 
             if let status = bank.status {
@@ -152,17 +152,8 @@ struct EnableBankingSetupView: View {
         }
         .onAppear {
             applicationID = bank.applicationID
-            targetAccountID = targetAccountID ?? model.accounts.first { !$0.name.hasSuffix(" (Demo)") }?.id
             loadKeyState()
         }
-    }
-
-    /// Creates the account the bank's transactions go into when none was chosen.
-    private func newAccount(for aspsp: ASPSP) -> UUID {
-        let account = Account(name: aspsp.name, kind: .checking, bankName: aspsp.name)
-        model.save(account)
-        targetAccountID = account.id
-        return account.id
     }
 
     private func loadKeyState() {

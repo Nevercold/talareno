@@ -76,12 +76,59 @@ public struct SessionAccount: Codable, Hashable, Sendable {
     public let name: String?
     public let currency: String?
     public let product: String?
+    public let details: String?
+    /// ISO 20022 type: CACC current, SVGS savings, CARD card, LOAN, …
+    public let cashAccountType: String?
     /// Stable across sessions (and across users of a joint account) – use to re-link accounts.
     public let identificationHash: String?
 
     enum CodingKeys: String, CodingKey {
-        case uid, name, currency, product
+        case uid, name, currency, product, details
         case accountID = "account_id"
+        case cashAccountType = "cash_account_type"
+        case identificationHash = "identification_hash"
+    }
+
+    public init(uid: String, accountID: AccountReference? = nil, name: String? = nil, currency: String? = nil, product: String? = nil,
+                details: String? = nil, cashAccountType: String? = nil, identificationHash: String? = nil) {
+        self.uid = uid
+        self.accountID = accountID
+        self.name = name
+        self.currency = currency
+        self.product = product
+        self.details = details
+        self.cashAccountType = cashAccountType
+        self.identificationHash = identificationHash
+    }
+
+    /// A readable account name: product or description from the bank, else the IBAN's last digits.
+    public var displayName: String? {
+        for candidate in [product, details] {
+            if let value = candidate?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty { return value }
+        }
+        return nil
+    }
+
+    public var ibanSuffix: String? {
+        guard let iban = accountID?.iban?.replacingOccurrences(of: " ", with: ""), iban.count >= 4 else { return nil }
+        return String(iban.suffix(4))
+    }
+}
+
+/// `GET /accounts/{uid}/details` – the same fields as a session account, without the uid.
+struct AccountDetailsResponse: Decodable {
+    let accountID: AccountReference?
+    let name: String?
+    let currency: String?
+    let product: String?
+    let details: String?
+    let cashAccountType: String?
+    let identificationHash: String?
+
+    enum CodingKeys: String, CodingKey {
+        case name, currency, product, details
+        case accountID = "account_id"
+        case cashAccountType = "cash_account_type"
         case identificationHash = "identification_hash"
     }
 }
