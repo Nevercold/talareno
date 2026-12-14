@@ -142,3 +142,44 @@ public enum ReceiptMatcher {
             .min { $0.1 < $1.1 }?.0
     }
 }
+
+extension ReceiptParser {
+    public struct Item: Hashable, Sendable {
+        public var name: String
+        public var amount: Money
+        public init(name: String, amount: Money) {
+            self.name = name
+            self.amount = amount
+        }
+    }
+
+    /// Lines that are not positions: totals, tax, payment and change.
+    static let nonItemWords = [
+        "summe", "total", "gesamt", "zwischensumme", "mwst", "ust", "steuer", "netto", "brutto", "bar", "geg.", "gegeben",
+        "rückgeld", "rueckgeld", "wechselgeld", "ec", "karte", "girocard", "visa", "mastercard", "zahlung", "trinkgeld",
+        "datum", "uhrzeit", "beleg", "kasse", "tse", "pfand zurück",
+    ]
+
+    /// Positions of a receipt: lines with a name and exactly one trailing amount ("Pizza Margherita
+    /// 9,50 A", "2 x Bier 7,00"). Totals, tax and payment lines are skipped.
+    public static func items(_ text: String, currency: Currency = .eur) -> [Item] {
+        text.split(whereSeparator: \.isNewline).compactMap { raw in
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            let lower = line.lowercased()
+            let words = lower.split(whereSeparator: { !$0.isLetter && $0 != "." })
+            guard !words.contains(where: { nonItemWords.contains(String($0)) }) else { return nil }
+            let values = amounts(in: line)
+            guard values.count == 1, let value = values.first, value > 0,
+                  let money = try? Money(value, currency: currency)
+            else { return nil }
+            // Name: everything before the amount, without quantity prefixes and tax letters.
+            guard let range = line.range(of: #"-?\d{1,6}[.,]\d{2}"#, options: [.regularExpression, .backwards]) else { return nil }
+            var name = String(line[..<range.lowerBound])
+            name = name.replacingOccurrences(of: #"^\s*\d+\s*[xX×*]\s*"#, with: "", options: .regularExpression)
+            name = name.replacingOccurrences(of: #"\s*(€|EUR)\s*$"#, with: "", options: .regularExpression)
+            name = name.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+            guard name.count >= 2, name.contains(where: \.isLetter) else { return nil }
+            return Item(name: name, amount: money)
+        }
+    }
+}

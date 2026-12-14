@@ -116,3 +116,21 @@ import UniformTypeIdentifiers
         #expect(thumbnail.count < 40_000)
     }
 }
+
+@Suite struct ReceiptItemTests {
+    @Test func positionsWithoutTotalsAndPayment() {
+        let text = """
+        Trattoria Roma
+        Pizza Margherita      9,50 A
+        2 x Bier              7,00 A
+        Tiramisu              5,90
+        Summe                22,40
+        MwSt 19%              3,58
+        Geg. BAR             30,00
+        Rückgeld              7,60
+        """
+        let items = ReceiptParser.items(text)
+        #expect(items.map(\.name) == ["Pizza Margherita", "Bier", "Tiramisu"])
+        #expect(items.map(\.amount.minorUnits) == [950, 700, 590])
+    }
+}

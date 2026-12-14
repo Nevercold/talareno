@@ -15,11 +15,12 @@ public enum SyncedRecordType: String, CaseIterable, Sendable {
     case groupMember = "GroupMember"
     case groupExpense = "GroupExpense"
     case groupSettlement = "GroupSettlement"
+    case groupKey = "GroupKey"
 
     /// Group-scoped records live in the group's shared zone, encrypted with the group key.
     public var isGroupScoped: Bool {
         switch self {
-        case .group, .groupMember, .groupExpense, .groupSettlement: true
+        case .group, .groupMember, .groupExpense, .groupSettlement, .groupKey: true
         default: false
         }
     }
@@ -62,23 +63,25 @@ extension AppDatabase {
 
     /// Current local record as JSON object, or `nil` if it does not exist (deleted).
     public func recordJSON(type: SyncedRecordType, id: UUID) throws -> Data? {
-        try writer.read { db in
-            switch type {
-            case .account: try Account.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .transaction: try TransactionRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .category: try TransactionCategory.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .budget: try Budget.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .group: try GroupRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupMember: try GroupMember.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupSettlement: try GroupSettlement.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            }
+        try writer.read { db in try Self.encodedRow(db, type: type, id: id) }
+    }
+
+    static func encodedRow(_ db: Database, type: SyncedRecordType, id: UUID) throws -> Data? {
+        switch type {
+        case .account: try Account.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .transaction: try TransactionRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .category: try TransactionCategory.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .budget: try Budget.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .group: try GroupRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .groupMember: try GroupMember.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .groupSettlement: try GroupSettlement.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
+        case .groupKey: try GroupKeyRecord.fetchOne(db, key: id).map { try syncEncoder.encode($0) }
         }
     }
 
-    /// Writes a record that came from the server. Does not mark it for upload.
     public func applyRemote(type: SyncedRecordType, json: Data, state: SyncState) throws {
         try writer.write { db in
             switch type {
@@ -92,6 +95,7 @@ extension AppDatabase {
             case .groupMember: try Self.syncDecoder.decode(GroupMember.self, from: json).save(db)
             case .groupExpense: try Self.syncDecoder.decode(GroupExpense.self, from: json).save(db)
             case .groupSettlement: try Self.syncDecoder.decode(GroupSettlement.self, from: json).save(db)
+            case .groupKey: try Self.syncDecoder.decode(GroupKeyRecord.self, from: json).save(db)
             }
             let id = try Self.syncDecoder.decode(IDOnly.self, from: json).id
             try Self.writeState(db, type: type, id: id, state: state)
@@ -112,6 +116,7 @@ extension AppDatabase {
             case .groupMember: _ = try GroupMember.deleteOne(db, key: id)
             case .groupExpense: _ = try GroupExpense.deleteOne(db, key: id)
             case .groupSettlement: _ = try GroupSettlement.deleteOne(db, key: id)
+            case .groupKey: _ = try GroupKeyRecord.deleteOne(db, key: id)
             }
             try db.execute(sql: "DELETE FROM syncState WHERE recordType = ? AND recordID = ?", arguments: [type.rawValue, id])
         }
@@ -131,18 +136,7 @@ extension AppDatabase {
         try writer.write { db in
             var state = state
             if let uploadedJSON {
-                let current: Data? = switch type {
-                case .account: try Account.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-                case .transaction: try TransactionRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-                case .category: try TransactionCategory.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .budget: try Budget.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .receipt: try ReceiptRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .savingsGoal: try SavingsGoal.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .group: try GroupRecord.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupMember: try GroupMember.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupExpense: try GroupExpense.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-            case .groupSettlement: try GroupSettlement.fetchOne(db, key: id).map { try Self.syncEncoder.encode($0) }
-                }
+                let current = try Self.encodedRow(db, type: type, id: id)
                 state.needsUpload = current != uploadedJSON && current != nil
             }
             try Self.writeState(db, type: type, id: id, state: state)
@@ -171,6 +165,7 @@ extension AppDatabase {
                 case .groupMember: GroupMember.databaseTableName
                 case .groupExpense: GroupExpense.databaseTableName
                 case .groupSettlement: GroupSettlement.databaseTableName
+                case .groupKey: GroupKeyRecord.databaseTableName
                 }
                 try db.execute(sql: """
                     INSERT INTO syncState(recordType, recordID, needsUpload, isDeleted)
@@ -201,7 +196,7 @@ extension AppDatabase {
     /// Removes all local data, e.g. when the user signs out of iCloud and chooses "remove from this device".
     public func eraseAllData() throws {
         try writer.write { db in
-            try db.execute(sql: #"DELETE FROM "transaction"; DELETE FROM budget; DELETE FROM savingsGoal; DELETE FROM receipt; DELETE FROM account; DELETE FROM syncState; DELETE FROM syncMeta;"#)
+            try db.execute(sql: #"DELETE FROM "transaction"; DELETE FROM budget; DELETE FROM savingsGoal; DELETE FROM receipt; DELETE FROM account; DELETE FROM "group"; DELETE FROM syncState; DELETE FROM syncMeta;"#)
         }
     }
 

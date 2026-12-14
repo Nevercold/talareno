@@ -69,3 +69,35 @@ import Testing
         #expect(try other.groups().first?.keyID == group.keyID)
     }
 }
+
+@Suite struct GroupKeyRotationStorageTests {
+    @Test func rotationSwitchesKeyClearsInviteAndQueuesEverything() throws {
+        let db = try AppDatabase.inMemory()
+        let oldKey = UUID()
+        let group = GroupRecord(name: "Trip", keyID: oldKey)
+        let me = try db.createGroup(group, myName: "A")
+        try db.saveLocal(GroupLocal(groupID: group.id, myMemberID: me.id, zoneOwnerName: nil, inviteURL: "https://wltr.digital/talareno/join#x"))
+        let expense = GroupExpense(groupID: group.id, title: "Essen", amount: Money(minorUnits: 1000, currency: .eur), date: "2027-01-01", payerID: me.id, splitJSON: "{}", createdByID: me.id)
+        try db.save(expense)
+
+        let newKey = UUID()
+        let content = GroupKeyRecord.Content(groupID: group.id, keyID: newKey, previousKeyID: oldKey, envelopes: [])
+        try db.rotateGroupKey(GroupKeyRecord(content: content, contentData: Data("c".utf8), signature: Data("s".utf8)))
+
+        #expect(try db.groups().first?.keyID == newKey)
+        #expect(try db.groupLocal(group.id)?.inviteURL == nil)
+        #expect(try db.isRotatedAway(keyID: oldKey, in: group.id))
+        #expect(try !db.isRotatedAway(keyID: newKey, in: group.id))
+        let pending = Set(try db.pendingUploads().map(\.id))
+        #expect(pending.isSuperset(of: [group.id, me.id, expense.id, newKey]))
+        #expect(try db.groupID(type: .groupKey, id: newKey) == group.id)
+    }
+
+    @Test func memberDecodesWithoutNewFields() throws {
+        let json = #"{"id":"6F1B1B1B-0000-4000-8000-000000000001","groupID":"6F1B1B1B-0000-4000-8000-000000000002","name":"Old","createdAt":0}"#
+        let member = try JSONDecoder().decode(GroupMember.self, from: Data(json.utf8))
+        #expect(member.publicKey == nil)
+        #expect(!member.isPot)
+        #expect(!member.isRemoved)
+    }
+}

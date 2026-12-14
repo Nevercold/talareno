@@ -53,10 +53,14 @@ public struct GroupMember: Codable, Hashable, Identifiable, Sendable, FetchableR
     public var userRecordName: String?
     public var isRemoved: Bool
     public var createdAt: Date
+    /// X25519 public key of the member's identity (`MemberIdentity`); new group keys are sealed to it.
+    public var publicKey: Data?
+    /// The group's shared pot ("Reisekasse"): members pay into it, expenses can be paid from it.
+    public var isPot: Bool
 
     public static let databaseTableName = "groupMember"
 
-    public init(id: UUID = UUID(), groupID: UUID, name: String, iban: String? = nil, userRecordName: String? = nil, now: Date = Date()) {
+    public init(id: UUID = UUID(), groupID: UUID, name: String, iban: String? = nil, userRecordName: String? = nil, isPot: Bool = false, now: Date = Date()) {
         self.id = id
         self.groupID = groupID
         self.name = name
@@ -64,9 +68,64 @@ public struct GroupMember: Codable, Hashable, Identifiable, Sendable, FetchableR
         self.userRecordName = userRecordName
         self.isRemoved = false
         self.createdAt = now
+        self.publicKey = nil
+        self.isPot = isPot
     }
 
-    public var isPlaceholder: Bool { userRecordName == nil }
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        groupID = try c.decode(UUID.self, forKey: .groupID)
+        name = try c.decode(String.self, forKey: .name)
+        iban = try c.decodeIfPresent(String.self, forKey: .iban)
+        userRecordName = try c.decodeIfPresent(String.self, forKey: .userRecordName)
+        isRemoved = try c.decodeIfPresent(Bool.self, forKey: .isRemoved) ?? false
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        publicKey = try c.decodeIfPresent(Data.self, forKey: .publicKey)
+        isPot = try c.decodeIfPresent(Bool.self, forKey: .isPot) ?? false
+    }
+
+    public var isPlaceholder: Bool { userRecordName == nil && !isPot }
+}
+
+/// One key rotation of a group: the new group key, sealed to every remaining member's identity, signed
+/// by the group owner. The record itself is encrypted with the previous group key, so only people who
+/// were members until now can read it – and only the recipients can open their envelope.
+public struct GroupKeyRecord: Codable, Hashable, Identifiable, Sendable, FetchableRecord, PersistableRecord {
+    /// Signed content: everything a member checks before adopting the new key.
+    public struct Content: Codable, Hashable, Sendable {
+        public var groupID: UUID
+        public var keyID: UUID
+        public var previousKeyID: UUID
+        public var envelopes: [Data]
+
+        public init(groupID: UUID, keyID: UUID, previousKeyID: UUID, envelopes: [Data]) {
+            self.groupID = groupID
+            self.keyID = keyID
+            self.previousKeyID = previousKeyID
+            self.envelopes = envelopes
+        }
+    }
+
+    /// Equal to the new key's id.
+    public var id: UUID
+    public var groupID: UUID
+    public var previousKeyID: UUID
+    /// JSON of `Content`, exactly as signed (never re-encoded before verifying).
+    public var content: Data
+    public var signature: Data
+    public var createdAt: Date
+
+    public static let databaseTableName = "groupKey"
+
+    public init(content: Content, contentData: Data, signature: Data, now: Date = Date()) {
+        self.id = content.keyID
+        self.groupID = content.groupID
+        self.previousKeyID = content.previousKeyID
+        self.content = contentData
+        self.signature = signature
+        self.createdAt = now
+    }
 }
 
 /// An expense in a group. `splitJSON` holds a `Splitting.SplitRule`.
@@ -156,14 +215,18 @@ public struct GroupLocal: Codable, Hashable, Sendable, FetchableRecord, Persista
     /// `nil` = this user owns the zone (private database); otherwise the owner's user record name (shared database).
     public var zoneOwnerName: String?
     public var inviteURL: String?
+    /// The owner deleted the shared zone; the local copy stays until the user continues the group
+    /// under their own ownership or removes it.
+    public var ownerLeft: Bool
 
     public static let databaseTableName = "groupLocal"
 
-    public init(groupID: UUID, myMemberID: UUID?, zoneOwnerName: String?, inviteURL: String? = nil) {
+    public init(groupID: UUID, myMemberID: UUID?, zoneOwnerName: String?, inviteURL: String? = nil, ownerLeft: Bool = false) {
         self.groupID = groupID
         self.myMemberID = myMemberID
         self.zoneOwnerName = zoneOwnerName
         self.inviteURL = inviteURL
+        self.ownerLeft = ownerLeft
     }
 
     public var isOwner: Bool { zoneOwnerName == nil }
@@ -230,6 +293,31 @@ extension AppDatabase {
                 t.column("inviteURL", .text)
             }
         }
+        migrator.registerMigration("v7-group-keys") { db in
+            try db.alter(table: "groupMember") { t in
+                t.add(column: "publicKey", .blob)
+                t.add(column: "isPot", .boolean).notNull().defaults(to: false)
+            }
+            try db.alter(table: "groupLocal") { t in
+                t.add(column: "ownerLeft", .boolean).notNull().defaults(to: false)
+            }
+            try db.create(table: "groupJoinRequest") { t in
+                t.primaryKey("id", .blob)
+                t.column("groupID", .blob).notNull().indexed().references("group", onDelete: .cascade)
+                t.column("name", .text).notNull()
+                t.column("publicKey", .blob).notNull()
+                t.column("creatorRecordName", .text)
+                t.column("createdAt", .datetime).notNull()
+            }
+            try db.create(table: "groupKey") { t in
+                t.primaryKey("id", .blob)
+                t.column("groupID", .blob).notNull().indexed().references("group", onDelete: .cascade)
+                t.column("previousKeyID", .blob).notNull()
+                t.column("content", .blob).notNull()
+                t.column("signature", .blob).notNull()
+                t.column("createdAt", .datetime).notNull()
+            }
+        }
     }
 
     // MARK: Groups
@@ -278,8 +366,8 @@ extension AppDatabase {
         try writer.write { db in
             let ids = try UUID.fetchAll(db, sql: """
                 SELECT id FROM groupMember WHERE groupID = ? UNION ALL SELECT id FROM groupExpense WHERE groupID = ?
-                UNION ALL SELECT id FROM groupSettlement WHERE groupID = ?
-                """, arguments: [groupID, groupID, groupID])
+                UNION ALL SELECT id FROM groupSettlement WHERE groupID = ? UNION ALL SELECT id FROM groupKey WHERE groupID = ?
+                """, arguments: [groupID, groupID, groupID, groupID])
             _ = try GroupRecord.deleteOne(db, key: groupID)
             try db.execute(sql: "DELETE FROM syncState WHERE recordID = ?", arguments: [groupID])
             for id in ids { try db.execute(sql: "DELETE FROM syncState WHERE recordID = ?", arguments: [id]) }
@@ -352,8 +440,115 @@ extension AppDatabase {
             case .groupMember: try UUID.fetchOne(db, sql: "SELECT groupID FROM groupMember WHERE id = ?", arguments: [id])
             case .groupExpense: try UUID.fetchOne(db, sql: "SELECT groupID FROM groupExpense WHERE id = ?", arguments: [id])
             case .groupSettlement: try UUID.fetchOne(db, sql: "SELECT groupID FROM groupSettlement WHERE id = ?", arguments: [id])
+            case .groupKey: try UUID.fetchOne(db, sql: "SELECT groupID FROM groupKey WHERE id = ?", arguments: [id])
             default: nil
             }
         }
+    }
+
+    // MARK: Key rotation
+
+    public func groupKeyRecord(_ id: UUID) throws -> GroupKeyRecord? {
+        try writer.read { db in try GroupKeyRecord.fetchOne(db, key: id) }
+    }
+
+    /// Stores a rotation written by this device: the key record, the group's new key id, and every
+    /// record of the group marked for upload so it is re-encrypted with the new key.
+    public func rotateGroupKey(_ record: GroupKeyRecord) throws {
+        try writer.write { db in
+            try record.insert(db)
+            try markDirty(db, type: SyncedRecordType.groupKey.rawValue, id: record.id)
+            try db.execute(sql: #"UPDATE "group" SET keyID = ?, updatedAt = ? WHERE id = ?"#, arguments: [record.id, Date(), record.groupID])
+            try db.execute(sql: "UPDATE groupLocal SET inviteURL = NULL WHERE groupID = ?", arguments: [record.groupID])
+            try Self.markGroupDirty(db, groupID: record.groupID)
+        }
+    }
+
+    /// Adopts a rotation received from the owner: only the local key id changes (the owner re-uploads
+    /// the records themselves).
+    public func adoptGroupKey(_ keyID: UUID, for groupID: UUID) throws {
+        try writer.write { db in
+            try db.execute(sql: #"UPDATE "group" SET keyID = ? WHERE id = ?"#, arguments: [keyID, groupID])
+            try db.execute(sql: "UPDATE groupLocal SET inviteURL = NULL WHERE groupID = ?", arguments: [groupID])
+        }
+    }
+
+    /// Marks one record for upload again (e.g. to undo a hard delete by another member).
+    public func markForUpload(type: SyncedRecordType, id: UUID) throws {
+        try writer.write { db in try markDirty(db, type: type.rawValue, id: id) }
+    }
+
+    public func setOwnerLeft(_ groupID: UUID) throws {
+        try writer.write { db in
+            try db.execute(sql: "UPDATE groupLocal SET ownerLeft = 1 WHERE groupID = ?", arguments: [groupID])
+        }
+    }
+
+    static func markGroupDirty(_ db: Database, groupID: UUID) throws {
+        let tables: [(SyncedRecordType, String)] = [
+            (.group, #""group" WHERE id = ?"#), (.groupMember, "groupMember WHERE groupID = ?"),
+            (.groupExpense, "groupExpense WHERE groupID = ?"), (.groupSettlement, "groupSettlement WHERE groupID = ?"),
+        ]
+        for (type, from) in tables {
+            try db.execute(sql: """
+                INSERT INTO syncState(recordType, recordID, needsUpload, isDeleted)
+                SELECT ?, id, 1, 0 FROM \(from)
+                ON CONFLICT(recordType, recordID) DO UPDATE SET needsUpload = 1
+                """, arguments: [type.rawValue, groupID])
+        }
+    }
+}
+
+extension AppDatabase {
+    /// True if `keyID` was the previous key of a rotation in this group, i.e. has been replaced.
+    public func isRotatedAway(keyID: UUID, in groupID: UUID) throws -> Bool {
+        try writer.read { db in
+            try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM groupKey WHERE groupID = ? AND previousKeyID = ?)", arguments: [groupID, keyID]) ?? false
+        }
+    }
+}
+
+/// Someone who accepted the group's CloudKit share (e.g. from a Messages invitation) and asks the
+/// owner for the group key. Device-local on the owner's devices; never synced.
+public struct GroupJoinRequest: Codable, Hashable, Identifiable, Sendable, FetchableRecord, PersistableRecord {
+    public var id: UUID
+    public var groupID: UUID
+    public var name: String
+    public var publicKey: Data
+    /// CloudKit user record name of whoever wrote the request (to remove them when declining).
+    public var creatorRecordName: String?
+    public var createdAt: Date
+
+    public static let databaseTableName = "groupJoinRequest"
+
+    public init(id: UUID, groupID: UUID, name: String, publicKey: Data, creatorRecordName: String?, now: Date = Date()) {
+        self.id = id
+        self.groupID = groupID
+        self.name = name
+        self.publicKey = publicKey
+        self.creatorRecordName = creatorRecordName
+        self.createdAt = now
+    }
+}
+
+extension AppDatabase {
+    public func joinRequests(for groupID: UUID? = nil) throws -> [GroupJoinRequest] {
+        try writer.read { db in
+            var request = GroupJoinRequest.order(Column("createdAt"))
+            if let groupID { request = request.filter(Column("groupID") == groupID) }
+            return try request.fetchAll(db)
+        }
+    }
+
+    public func joinRequest(_ id: UUID) throws -> GroupJoinRequest? {
+        try writer.read { db in try GroupJoinRequest.fetchOne(db, key: id) }
+    }
+
+    public func save(_ request: GroupJoinRequest) throws {
+        try writer.write { db in try request.save(db) }
+    }
+
+    public func deleteJoinRequest(_ id: UUID) throws {
+        try writer.write { db in _ = try GroupJoinRequest.deleteOne(db, key: id) }
     }
 }

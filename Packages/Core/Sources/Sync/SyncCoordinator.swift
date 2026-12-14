@@ -28,6 +28,14 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         case waitingForKey
         /// Records changed or were deleted by another device – reload the UI.
         case remoteChanges
+        /// The group owner rotated the group key without including this user: they were removed.
+        case removedFromGroup(String)
+        /// The owner of a joined group deleted it; the local copy can be continued as a new group.
+        case groupOwnerLeft(String)
+        /// Someone accepted the share of a group this user owns and waits for confirmation.
+        case joinRequest(group: String, name: String)
+        /// The owner confirmed our join request; the group is now available.
+        case joinedGroup(groupID: UUID, myName: String)
         case error(String)
     }
 
@@ -47,7 +55,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
     private var pendingAssetFiles: [String: URL] = [:]
     /// Local receipt files; set by the app so receipts sync with their (encrypted) originals.
     public var receiptFiles: ReceiptFileStore?
-    private let log = Logger(subsystem: "digital.wltr.talareno", category: "sync")
+    let log = Logger(subsystem: "digital.wltr.talareno", category: "sync")
     public var onNotice: (@Sendable (Notice) -> Void)?
 
     public init(database: AppDatabase, keys: any KeyStore, containerIdentifier: String) throws {
@@ -171,21 +179,34 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                     if deletion.zoneID == zoneID, !isShared(syncEngine) {
                         try recreateZone(engine: syncEngine, reset: deletion.reason == .encryptedDataReset)
                     } else if let groupID = Self.groupID(zoneName: deletion.zoneID.zoneName) {
-                        // The owner deleted the group, removed us, or we left: drop it on this device.
-                        try database.removeGroupLocally(groupID)
-                        onNotice?(.remoteChanges)
+                        try ownerLeft(groupID)
                     }
                 }
 
             case let .fetchedRecordZoneChanges(changes):
-                let ordered = changes.modifications.map(\.record).sorted { Self.applyOrder($0.recordType) < Self.applyOrder($1.recordType) }
+                let records = changes.modifications.map(\.record)
+                let shared = isShared(syncEngine)
+                for record in records where Self.joinRecordTypes.contains(record.recordType) {
+                    handleJoinRecord(record, shared: shared)
+                }
+                let ordered = records.filter { !Self.joinRecordTypes.contains($0.recordType) }
+                    .sorted { Self.applyOrder($0.recordType) < Self.applyOrder($1.recordType) }
                 for record in ordered {
                     applyIncoming(record, engine: syncEngine)
                 }
+                var resurrected = false
                 for deletion in changes.deletions {
                     guard let (type, id) = try? RecordCodec.parse(recordName: deletion.recordID.recordName) else { continue }
+                    if type.isGroupScoped, try database.recordJSON(type: type, id: id) != nil {
+                        // Group data is never hard-deleted by the app (trash, "removed" flags, zone deletion);
+                        // a hard delete comes from a manipulated client – put the record back.
+                        try database.markForUpload(type: type, id: id)
+                        resurrected = true
+                        continue
+                    }
                     try database.applyRemoteDeletion(type: type, id: id)
                 }
+                if resurrected { try enqueueLocalChanges() }
                 if !changes.modifications.isEmpty || !changes.deletions.isEmpty {
                     onNotice?(.remoteChanges)
                 }
@@ -288,7 +309,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                     try recreateZone(engine: engine, reset: reset)
                 } else if isShared(engine) {
                     // A joined group no longer exists for us.
-                    if let groupID = Self.groupID(zoneName: recordID.zoneID.zoneName) { try database.removeGroupLocally(groupID) }
+                    if let groupID = Self.groupID(zoneName: recordID.zoneID.zoneName) { try ownerLeft(groupID) }
                 } else {
                     try database.setSyncMetadata(MetaKey.zoneCreatedPrefix + recordID.zoneID.zoneName, nil)
                     engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: recordID.zoneID))])
@@ -330,12 +351,29 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
     private func applyIncoming(_ record: CKRecord, engine: CKSyncEngine) {
         do {
             let (type, id, payload) = try RecordCodec.readPayload(from: record, keys: keys)
+            switch try checkScope(type: type, id: id, fields: payload.fields, record: record, engine: engine) {
+            case .accept: break
+            case .retryLater:
+                rememberUndecryptable(record)
+                return
+            case .reject:
+                log.error("Rejected \(type.rawValue, privacy: .public) record outside its scope or with a rotated key")
+                if try database.recordJSON(type: type, id: id) != nil {
+                    try database.markForUpload(type: type, id: id)
+                    engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+                }
+                return
+            }
             adoptPersonalKeyIfNeeded(from: record)
             let remoteClocks = FieldMerge.decodeClocks(payload.clocks)
             remoteClocks.values.forEach(clock.observe)
 
             let state = try database.syncState(type: type, id: id)
             var fields = payload.fields
+            if type == .group, let known = try database.groups(includeArchived: true).first(where: { $0.id == id }) {
+                // The key id only changes through a signed rotation (`processKeyRotation`), never by editing the group.
+                fields["keyID"] = .string(known.keyID.uuidString)
+            }
             var clocks = remoteClocks
             var needsUpload = false
 
@@ -368,6 +406,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
                 try database.saveLocal(GroupLocal(groupID: groupID, myMemberID: nil, zoneOwnerName: owner))
             }
             if needsUpload { engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)]) }
+            if type == .groupKey { processKeyRotation(id) }
         } catch SyncError.missingKey {
             // Key not yet synced through iCloud Keychain: keep the record and retry later.
             rememberUndecryptable(record)
@@ -379,6 +418,15 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
 
     private func mergeConflict(server: CKRecord, local: (json: Data, clocks: [String: HybridLogicalClock])?, engine: CKSyncEngine) throws {
         let (type, id, payload) = try RecordCodec.readPayload(from: server, keys: keys)
+        if try checkScope(type: type, id: id, fields: payload.fields, record: server, engine: engine) != .accept, let local {
+            // The server copy is not acceptable: keep ours and overwrite it.
+            try database.applyRemote(type: type, json: local.json, state: SyncState(
+                systemFields: RecordCodec.archiveSystemFields(of: server), lastSyncedFields: nil,
+                fieldClocks: try encodeClockColumn(local.clocks), needsUpload: true, isDeleted: false
+            ))
+            engine.state.add(pendingRecordZoneChanges: [.saveRecord(server.recordID)])
+            return
+        }
         let remoteClocks = FieldMerge.decodeClocks(payload.clocks)
         remoteClocks.values.forEach(clock.observe)
         guard let local else {
@@ -464,14 +512,16 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         try? database.setSyncMetadata(MetaKey.undecryptable, try? JSONEncoder().encode(list))
     }
 
-    private func retryUndecryptable() {
-        guard let engine = lock.withLock({ engine }),
-              let data = try? database.syncMetadata(MetaKey.undecryptable),
+    func retryUndecryptable() {
+        guard let data = try? database.syncMetadata(MetaKey.undecryptable),
               let list = try? JSONDecoder().decode([Data].self, from: data)
         else { return }
         try? database.setSyncMetadata(MetaKey.undecryptable, nil)
+        let (privateEngine, shared) = lock.withLock { (engine, sharedEngine) }
         for archived in list {
-            if let record = RecordCodec.unarchive(archived) { applyIncoming(record, engine: engine) }
+            guard let record = RecordCodec.unarchive(archived) else { continue }
+            let isJoinedZone = record.recordID.zoneID.ownerName != CKCurrentUserDefaultName
+            if let engine = isJoinedZone ? shared : privateEngine { applyIncoming(record, engine: engine) }
         }
     }
 
@@ -492,6 +542,7 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         static let undecryptable = "undecryptable"
         static let engineStateShared = "engineState.shared"
         static let zoneCreatedPrefix = "zoneCreated."
+        static let ownerKeyPrefix = "groupOwnerKey."
     }
 
     /// Pulls changes of joined groups right away (after accepting an invitation).
@@ -513,12 +564,100 @@ public final class SyncCoordinator: CKSyncEngineDelegate, @unchecked Sendable {
         return UUID(uuidString: String(zoneName.dropFirst(2)))
     }
 
-    /// Groups before their members, expenses and settlements (foreign keys).
+    /// Groups before their key rotations, and both before members, expenses and settlements (foreign
+    /// keys; the newest key must be known before records sealed with it).
     static func applyOrder(_ recordType: String) -> Int {
-        recordType == SyncedRecordType.group.rawValue ? 0 : 1
+        switch recordType {
+        case SyncedRecordType.group.rawValue: 0
+        case SyncedRecordType.groupKey.rawValue: 1
+        default: 2
+        }
+    }
+
+    enum ScopeDecision { case accept, retryLater, reject }
+
+    /// Where a record may come from:
+    /// - personal types only from this user's own "Personal" zone,
+    /// - group types only from the zone of exactly that group (owned → private database, joined →
+    ///   shared database), sealed with the group's current key. Records sealed with a key that has
+    ///   been rotated away (e.g. written by a removed member) are rejected; a key we do not know as
+    ///   current yet is retried after the next rotation was processed.
+    func checkScope(type: SyncedRecordType, id: UUID, fields: [String: JSONValue], record: CKRecord, engine: CKSyncEngine) throws -> ScopeDecision {
+        let zone = record.recordID.zoneID
+        let shared = isShared(engine)
+        guard type.isGroupScoped else {
+            return !shared && zone.zoneName == zoneID.zoneName && zone.ownerName == CKCurrentUserDefaultName ? .accept : .reject
+        }
+        guard let groupID = Self.groupID(zoneName: zone.zoneName), shared == (zone.ownerName != CKCurrentUserDefaultName) else { return .reject }
+        let claimed: UUID? = if type == .group {
+            id
+        } else if case let .string(text)? = fields["groupID"] {
+            UUID(uuidString: text)
+        } else {
+            nil
+        }
+        guard claimed == groupID else { return .reject }
+        guard let group = try database.groups(includeArchived: true).first(where: { $0.id == groupID }),
+              let sealed = record.encryptedValues[RecordCodec.payloadKey] as? Data
+        else { return .accept } // joining: the first records arrive before the group exists locally
+        let sealedKeyID = try PayloadCipher.keyID(of: sealed)
+        if sealedKeyID == group.keyID { return .accept }
+        return try database.isRotatedAway(keyID: sealedKeyID, in: groupID) ? .reject : .retryLater
+    }
+
+    /// Applies a signed key rotation: verifies the owner's signature, opens this user's envelope and
+    /// switches the group to the new key. Without an envelope for us we were removed from the group.
+    private func processKeyRotation(_ id: UUID) {
+        do {
+            guard let row = try database.groupKeyRecord(id),
+                  let group = try database.groups(includeArchived: true).first(where: { $0.id == row.groupID }),
+                  let local = try database.groupLocal(row.groupID)
+            else { return }
+            let identity = try MemberIdentity.loadOrCreate(in: keys)
+            let signer = local.isOwner ? identity.signingPublicKey : try database.syncMetadata(MetaKey.ownerKeyPrefix + group.id.uuidString)
+            guard let signer, MemberIdentity.verify(row.signature, of: row.content, signer: signer) else {
+                log.error("Ignored a group key rotation without a valid owner signature")
+                return
+            }
+            let content = try JSONDecoder().decode(GroupKeyRecord.Content.self, from: row.content)
+            guard content.groupID == group.id, content.keyID == row.id, content.previousKeyID == row.previousKeyID,
+                  content.previousKeyID == group.keyID
+            else { return } // already applied, or out of order (retried with the next fetch)
+            let context = Self.envelopeContext(groupID: group.id, keyID: content.keyID)
+            for data in content.envelopes {
+                guard let envelope = try? JSONDecoder().decode(KeyEnvelope.self, from: data), envelope.recipient == identity.publicKey else { continue }
+                let key = try envelope.open(with: identity, context: context)
+                guard key.id == content.keyID else { return }
+                try keys.save(key)
+                try database.adoptGroupKey(key.id, for: group.id)
+                retryUndecryptable()
+                onNotice?(.remoteChanges)
+                return
+            }
+            guard !local.isOwner else { return }
+            try database.removeGroupLocally(group.id)
+            onNotice?(.removedFromGroup(group.name))
+        } catch {
+            log.error("Group key rotation failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    static func envelopeContext(groupID: UUID, keyID: UUID) -> Data {
+        Data("\(groupID.uuidString)/\(keyID.uuidString)".utf8)
+    }
+
+    private func ownerLeft(_ groupID: UUID) throws {
+        guard let group = try database.groups(includeArchived: true).first(where: { $0.id == groupID }) else { return }
+        try database.setOwnerLeft(groupID)
+        onNotice?(.groupOwnerLeft(group.name))
     }
 
     private func groupKey(type: SyncedRecordType, id: UUID) throws -> ContentKey {
+        if type == .groupKey {
+            guard let row = try database.groupKeyRecord(id) else { throw SyncError.malformedPayload }
+            guard let key = try keys.load(id: row.previousKeyID) else { throw SyncError.missingKey(row.previousKeyID) }
+            return key
+        }
         guard let groupID = try database.groupID(type: type, id: id),
               let group = try database.groups(includeArchived: true).first(where: { $0.id == groupID })
         else { throw SyncError.malformedPayload }

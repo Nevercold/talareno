@@ -231,7 +231,7 @@ final class FixedClock: @unchecked Sendable {
 
     @Test func roundTripKeepsKeyInFragment() throws {
         let key = Data((0..<32).map { UInt8($0) })
-        let invitation = GroupInvitation(shareURL: share, keyID: UUID(), key: key)
+        let invitation = GroupInvitation(shareURL: share, keyID: UUID(), key: key, ownerKey: Data(repeating: 7, count: 32))
         let url = invitation.url
         #expect(url.host() == "wltr.digital")
         #expect(url.path() == "/talareno/join")
@@ -251,7 +251,7 @@ final class FixedClock: @unchecked Sendable {
     }
 
     @Test func rejectsNonICloudShareURL() {
-        let invitation = GroupInvitation(shareURL: URL(string: "https://evil.example/share")!, keyID: UUID(), key: Data(count: 32))
+        let invitation = GroupInvitation(shareURL: URL(string: "https://evil.example/share")!, keyID: UUID(), key: Data(count: 32), ownerKey: Data(count: 32))
         #expect(GroupInvitation(url: invitation.url) == nil)
     }
 
