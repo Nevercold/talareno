@@ -2,8 +2,9 @@
 
 Personal finance for iPhone, iPad and Mac – private by design.
 
-Talareno keeps track of your accounts, recurring contracts, budgets and receipts. Your data lives on your
-devices and in your own iCloud, encrypted with keys only your devices hold. There is no Talareno server.
+Talareno keeps track of your accounts, recurring contracts, budgets and receipts, and splits shared expenses for
+trips and households. Your data lives on your devices and in your own iCloud, encrypted with keys only your devices
+hold. There is no Talareno server. Available in German and English.
 
 > **Status:** early development, not yet on the App Store. Expect breaking changes.
 
@@ -23,13 +24,22 @@ devices and in your own iCloud, encrypted with keys only your devices hold. Ther
   recognition, metadata stripped) and attached to transactions; passphrase-encrypted backups and CSV export.
 - **On-device AI** – ask questions about your spending or describe a transaction in a sentence. Uses Apple
   Intelligence on device only; numbers always come from your data, never from the model.
-- **System integration** – widgets, a Control Center control, Siri and Shortcuts.
+- **Groups and trips** – split expenses equally, by shares, by amounts or by receipt items; a shared pot; settle up
+  with the fewest transfers and a GiroCode for each payment; trip review. Invite through Messages (the owner confirms
+  each join) or an invitation link.
+- **Cash and currencies** – a cash account takes over withdrawals as transfers, so nothing is counted twice; foreign
+  currencies are converted with the ECB reference rate of the day (the whole public table is downloaded, conversion
+  happens on device).
+- **System integration** – widgets, a Live Activity for trips, a Control Center control, Siri and Shortcuts, and an
+  Apple Watch app.
 
 ## Privacy
 
 - Content is encrypted on the device (AES-256-GCM) before it is written to iCloud. The keys live in the iCloud
   Keychain, which is end-to-end encrypted – independent of whether Advanced Data Protection is enabled.
 - Apple can see metadata such as the number and size of records, not amounts, names or receipts.
+- Each group has its own key. Removing a member rotates it: the new key is sealed to every remaining member
+  (X25519, HKDF-SHA256, AES-GCM) and the rotation is signed by the owner (Ed25519).
 - See [docs/architecture.md](docs/architecture.md) for the full model and [SECURITY.md](SECURITY.md) for how to
   report vulnerabilities.
 
