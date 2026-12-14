@@ -221,6 +221,16 @@
         }
       }
     },
+    "%lld Abhebungen ins Bargeld übernommen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld withdrawals moved into cash."
+          }
+        }
+      }
+    },
     "%lld Beitrittsanfragen ansehen": {
       "localizations": {
         "en": {
@@ -595,6 +605,17 @@
         }
       }
     },
+    "Anteile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shares"
+          }
+        }
+      }
+    },
     "Anzahl und Größe der gespeicherten Einträge": {
       "localizations": {
         "en": {
@@ -735,6 +756,16 @@
         }
       }
     },
+    "Ausgefüllt – bitte prüfen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filled in – please check."
+          }
+        }
+      }
+    },
     "Ausgleich": {
       "localizations": {
         "en": {
@@ -871,6 +902,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cash"
+          }
+        }
+      }
+    },
+    "Bargeld konnte nicht übernommen werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash could not be moved: %@"
           }
         }
       }
@@ -1045,6 +1086,16 @@
         }
       }
     },
+    "Beschreibe den Umsatz in einem Satz – Apple Intelligence füllt die Felder auf dem Gerät aus. Prüfe sie vor dem Sichern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the transaction in a sentence – Apple Intelligence fills in the fields on your device. Check them before saving."
+          }
+        }
+      }
+    },
     "Bestätigen": {
       "localizations": {
         "en": {
@@ -1111,6 +1162,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set Aside Amount"
+          }
+        }
+      }
+    },
+    "Beträge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts"
           }
         }
       }
@@ -1371,6 +1433,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "That’s Me"
+          }
+        }
+      }
+    },
+    "Das hat nicht geklappt. Fülle die Felder bitte selbst aus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That didn’t work. Please fill in the fields yourself."
           }
         }
       }
@@ -1871,6 +1943,36 @@
         }
       }
     },
+    "EZB-Kurs verwenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use ECB Rate"
+          }
+        }
+      }
+    },
+    "EZB-Referenzkurs vom %@. Zahlst du mit Karte, rechnet deine Bank eventuell leicht anders.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ECB reference rate of %@. If you pay by card, your bank may use a slightly different rate."
+          }
+        }
+      }
+    },
+    "Eine Abhebung ins Bargeld übernommen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One withdrawal moved into cash."
+          }
+        }
+      }
+    },
     "Eine Beitrittsanfrage ansehen": {
       "localizations": {
         "en": {
@@ -1937,6 +2039,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share Invitation Link"
+          }
+        }
+      }
+    },
+    "Einnahme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income"
           }
         }
       }
@@ -2257,6 +2370,16 @@
         }
       }
     },
+    "Für diese Währung oder dieses Datum gibt es noch keinen EZB-Kurs. Trag den Kurs selbst ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no ECB rate for this currency or date yet. Enter the rate yourself."
+          }
+        }
+      }
+    },
     "Für eine Prognose brauche ich zuerst Umsätze.": {
       "localizations": {
         "en": {
@@ -2327,6 +2450,16 @@
         }
       }
     },
+    "Geld zwischen deinen eigenen Konten, z. B. Abhebung aufs Bargeldkonto. Zählt weder als Ausgabe noch als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money between your own accounts, e.g. a withdrawal into your cash account. Counts as neither expense nor income."
+          }
+        }
+      }
+    },
     "Gesamt": {
       "localizations": {
         "en": {
@@ -2373,6 +2506,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking Account"
+          }
+        }
+      }
+    },
+    "Gleich": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equal"
           }
         }
       }
@@ -2673,6 +2817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Category"
+          }
+        }
+      }
+    },
+    "Kein Betrag erkannt. Trage ihn bitte selbst ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No amount found. Please enter it yourself."
           }
         }
       }
@@ -3203,6 +3357,16 @@
         }
       }
     },
+    "Nach": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        }
+      }
+    },
     "Nach Kategorie": {
       "localizations": {
         "en": {
@@ -3473,6 +3637,22 @@
         }
       }
     },
+    "Originalbetrag %@ · Kurs %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Originalbetrag %1$@ · Kurs %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original amount %@ · rate %@"
+          }
+        }
+      }
+    },
     "PDF-Beleg": {
       "localizations": {
         "en": {
@@ -3559,6 +3739,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add Item"
+          }
+        }
+      }
+    },
+    "Positionen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items"
           }
         }
       }
@@ -4119,6 +4310,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transfer"
+          }
+        }
+      }
+    },
+    "Umbuchung fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer failed: %@"
           }
         }
       }

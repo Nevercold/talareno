@@ -150,13 +150,15 @@ extension AppDatabase {
     }
 
     /// Sum of bookings per category in a date range – basis for budgets and the monthly overview.
-    /// `expensesOnly` keeps negative amounts only.
+    /// `expensesOnly` keeps negative amounts only. Transfers between own accounts (category kind
+    /// `transfer`, e.g. a cash withdrawal into the cash account) are neither spending nor income.
     public func totalsByCategory(from: BankDate, to: BankDate, expensesOnly: Bool = true) throws -> [CategoryTotal] {
         try writer.read { db in
             try CategoryTotal.fetchAll(db, sql: """
                 SELECT categoryID, currencyCode, SUM(amountMinor) AS totalMinor, COUNT(*) AS count
                 FROM "transaction"
                 WHERE bookingDate BETWEEN ? AND ? AND isPending = 0 \(expensesOnly ? "AND amountMinor < 0" : "")
+                  AND (categoryID IS NULL OR categoryID NOT IN (SELECT id FROM category WHERE kind = 'transfer'))
                 GROUP BY categoryID, currencyCode
                 ORDER BY totalMinor
                 """, arguments: [from.description, to.description])

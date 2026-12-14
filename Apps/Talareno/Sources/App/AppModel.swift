@@ -41,6 +41,7 @@ final class AppModel {
     @ObservationIgnored private(set) lazy var cloud = CloudSync(model: self)
     @ObservationIgnored private(set) lazy var bank = BankConnector(model: self)
     @ObservationIgnored private(set) lazy var groupStore = GroupStore(model: self)
+    let exchangeRates = ExchangeRates()
 
     struct Banner: Identifiable, Equatable {
         let id = UUID()
@@ -134,6 +135,40 @@ final class AppModel {
 
     func save(_ account: Account) {
         perform { try database.save(account) }
+        if account.kind == .cash { moveCashWithdrawals() }
+    }
+
+    /// The account cash withdrawals are moved into (the first own cash account).
+    var cashAccount: Account? {
+        accounts.first { $0.kind == .cash && !DemoData.isDemo($0) } ?? accounts.first { $0.kind == .cash }
+    }
+
+    /// With a cash account, withdrawals from bank accounts become transfers into it: they no longer
+    /// count as spending, and what is paid in cash is booked from the cash account instead.
+    func moveCashWithdrawals() {
+        guard let cashAccount else { return }
+        do {
+            let moved = try database.moveCashWithdrawals(into: cashAccount.id)
+            guard moved > 0 else { return }
+            cloud.localChangesDidHappen()
+            refresh()
+            show(moved == 1 ? "Eine Abhebung ins Bargeld übernommen." : "\(moved) Abhebungen ins Bargeld übernommen.")
+        } catch {
+            show("Bargeld konnte nicht übernommen werden: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    /// Moves money between two own accounts (cash withdrawal, savings, paying in cash).
+    func bookTransfer(_ amount: Money, from: UUID, to: UUID, date: BankDate) -> Bool {
+        do {
+            try database.bookTransfer(amount, from: from, to: to, date: date)
+            cloud.localChangesDidHappen()
+            refresh()
+            return true
+        } catch {
+            show("Umbuchung fehlgeschlagen: \(error.localizedDescription)", isError: true)
+            return false
+        }
     }
 
     func deleteAccount(_ id: UUID) {
@@ -259,6 +294,7 @@ final class AppModel {
             let result = try StatementImporter.read(data, options: ImportOptions(defaultCurrency: currency))
             let summary = try database.importTransactions(result.transactions, into: accountID, source: format == .camt ? .camt : .csv)
             categorizeUncategorized()
+            if let cashAccount { _ = try? database.moveCashWithdrawals(into: cashAccount.id) }
             cloud.localChangesDidHappen()
             refresh()
             var text = String(localized: "\(summary.inserted) Umsätze importiert")
@@ -278,6 +314,7 @@ final class AppModel {
     func importFromBank(_ imported: [ImportedTransaction], into accountID: UUID) throws -> ImportSummary {
         let summary = try database.importTransactions(imported, into: accountID, source: .enableBanking)
         categorizeUncategorized()
+        if let cashAccount { _ = try? database.moveCashWithdrawals(into: cashAccount.id) }
         cloud.localChangesDidHappen()
         refresh()
         return summary

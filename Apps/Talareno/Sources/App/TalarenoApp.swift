@@ -31,6 +31,9 @@ struct TalarenoApp: App {
                         model.refresh()
                         model.consumePendingQuickEntry()
                         Task { await model.cloud.syncNow(); await model.bank.refreshAll(userInitiated: false) }
+                        if UserDefaults.standard.bool(forKey: "usesForeignCurrency") {
+                            Task { await model.exchangeRates.refreshIfNeeded() }
+                        }
                     default: break
                     }
                 }

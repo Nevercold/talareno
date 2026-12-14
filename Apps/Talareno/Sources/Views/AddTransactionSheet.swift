@@ -14,6 +14,7 @@ struct AddTransactionSheet: View {
     enum Direction: String, CaseIterable, Identifiable {
         case expense = "Ausgabe"
         case income = "Einnahme"
+        case transfer = "Umbuchung"
         var id: Self { self }
     }
 
@@ -23,18 +24,39 @@ struct AddTransactionSheet: View {
     @State private var date = Date()
     @State private var accountID: UUID?
     @State private var categoryID: UUID?
+    @State private var targetAccountID: UUID?
     @FocusState private var amountFocused: Bool
     @State private var sentence = ""
     @State private var isFilling = false
     @State private var fillHint: String?
+    /// Remembered across entries, e.g. for a whole trip abroad.
+    @AppStorage("entryInForeignCurrency") private var foreignCurrency = false
+    @AppStorage("entryCurrency") private var originalCode = "USD"
+    @State private var rateText = ""
+    @State private var rateIsAutomatic = true
+    @State private var rateDay: String?
 
     private var account: Account? {
         model.accounts.first { $0.id == accountID } ?? model.accounts.first
     }
 
-    private var amount: Money? {
+    private var isForeign: Bool { foreignCurrency && direction != .transfer && originalCode != account?.currencyCode }
+
+    /// The amount as typed, in the account currency or in the foreign currency.
+    private var original: Money? {
         guard let account, let value = AmountInput.parse(amountText), value > 0 else { return nil }
-        return try? Money(direction == .expense ? -value : value, currency: account.currency)
+        let currency = isForeign ? (Currency(code: originalCode) ?? account.currency) : account.currency
+        return try? Money(direction == .expense ? -value : value, currency: currency)
+    }
+
+    /// What is booked: in the account currency, converted with the rate if needed.
+    private var amount: Money? {
+        guard let original, let account else { return nil }
+        guard isForeign else { return original }
+        guard let rate = AmountInput.parse(rateText), rate > 0,
+              let exchange = try? ExchangeRate(source: original.currency, target: account.currency, rate: rate, date: date)
+        else { return nil }
+        return try? exchange.convert(original)
     }
 
     var body: some View {
@@ -54,12 +76,12 @@ struct AddTransactionSheet: View {
                             }
                         }
                     } footer: {
-                        Text(fillHint ?? "Beschreibe den Umsatz in einem Satz – Apple Intelligence füllt die Felder auf dem Gerät aus. Prüfe sie vor dem Sichern.")
+                        Text(fillHint ?? String(localized: "Beschreibe den Umsatz in einem Satz – Apple Intelligence füllt die Felder auf dem Gerät aus. Prüfe sie vor dem Sichern."))
                     }
                 }
                 Section {
                     Picker("Art", selection: $direction) {
-                        ForEach(Direction.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Direction.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -72,9 +94,45 @@ struct AddTransactionSheet: View {
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
-                        .accessibilityLabel("Betrag in \(account?.currencyCode ?? "EUR")")
+                        .accessibilityLabel("Betrag in \(isForeign ? originalCode : (account?.currencyCode ?? "EUR"))")
+                    if direction != .transfer {
+                        Toggle("Andere Währung", isOn: $foreignCurrency)
+                    }
+                    if foreignCurrency, direction != .transfer, let account {
+                        Picker("Währung", selection: $originalCode) {
+                            ForEach(model.exchangeRates.currencyCodes.filter { $0 != account.currencyCode }, id: \.self) { Text($0).tag($0) }
+                        }
+                        TextField("Kurs: 1 \(originalCode) = … \(account.currencyCode)", text: Binding(
+                            get: { rateText },
+                            set: { rateText = $0; rateIsAutomatic = false }
+                        ))
+                        .monospacedDigit()
+                        if let amount {
+                            LabeledContent("In \(account.currencyCode)") { MoneyText(money: amount, showsSign: false, colorsIncome: false) }
+                        }
+                        RateSourceNote(isAutomatic: rateIsAutomatic, day: rateDay) {
+                            rateIsAutomatic = true
+                            applyAutomaticRate()
+                        }
+                    }
                 }
 
+                if direction == .transfer {
+                    Section {
+                        Picker("Von", selection: Binding(get: { account?.id }, set: { accountID = $0 })) {
+                            ForEach(model.accounts) { Text($0.name).tag(UUID?.some($0.id)) }
+                        }
+                        Picker("Nach", selection: $targetAccountID) {
+                            Text("Bitte wählen").tag(UUID?.none)
+                            ForEach(model.accounts.filter { $0.id != account?.id && $0.currencyCode == account?.currencyCode }) {
+                                Text($0.name).tag(UUID?.some($0.id))
+                            }
+                        }
+                        DatePicker("Datum", selection: $date, displayedComponents: .date)
+                    } footer: {
+                        Text("Geld zwischen deinen eigenen Konten, z. B. Abhebung aufs Bargeldkonto. Zählt weder als Ausgabe noch als Einnahme.")
+                    }
+                } else {
                 Section {
                     TextField(direction == .expense ? "Empfänger" : "Von", text: $payee)
                         .textContentType(.organizationName)
@@ -91,6 +149,7 @@ struct AddTransactionSheet: View {
                         }
                     }
                 }
+                }
             }
             .formStyle(.grouped)
             .navigationTitle("Neuer Umsatz")
@@ -103,12 +162,32 @@ struct AddTransactionSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Sichern", action: save)
-                        .disabled(amount == nil)
+                        .disabled(direction == .transfer ? (targetAccountID == nil || AmountInput.parse(amountText) == nil) : amount == nil)
                 }
             }
             .onAppear { amountFocused = true }
+            .task(id: foreignCurrency) {
+                guard foreignCurrency else { return }
+                UserDefaults.standard.set(true, forKey: "usesForeignCurrency")
+                applyAutomaticRate()
+                await model.exchangeRates.refreshIfNeeded()
+                applyAutomaticRate()
+            }
+            .onChange(of: originalCode) { applyAutomaticRate() }
+            .onChange(of: date) { applyAutomaticRate() }
+            .onChange(of: accountID) { applyAutomaticRate() }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func applyAutomaticRate() {
+        guard foreignCurrency, rateIsAutomatic, let account, let source = Currency(code: originalCode) else { return }
+        if let found = model.exchangeRates.rate(from: source, to: account.currency, on: date) {
+            rateText = found.rate.formatted(.number.precision(.fractionLength(2...6)))
+            rateDay = found.day
+        } else {
+            rateDay = nil
+        }
     }
 
     /// Fills the form from a sentence; the person reviews and saves (HIG generative-ai.md: keep people in control).
@@ -121,7 +200,7 @@ struct AddTransactionSheet: View {
             do {
                 let draft = try await AIAssistant.draft(from: text)
                 guard draft.amount > 0, draft.amount < 1_000_000 else {
-                    fillHint = "Kein Betrag erkannt. Trage ihn bitte selbst ein."
+                    fillHint = String(localized: "Kein Betrag erkannt. Trage ihn bitte selbst ein.")
                     return
                 }
                 amountText = draft.amount.formatted(.number.precision(.fractionLength(0...2)))
@@ -131,21 +210,36 @@ struct AddTransactionSheet: View {
                     categoryID = match.id
                 }
                 date = Calendar.current.date(byAdding: .day, value: -max(0, min(draft.daysAgo, 60)), to: Date()) ?? Date()
-                fillHint = "Ausgefüllt – bitte prüfen."
+                fillHint = String(localized: "Ausgefüllt – bitte prüfen.")
             } catch {
-                fillHint = "Das hat nicht geklappt. Fülle die Felder bitte selbst aus."
+                fillHint = String(localized: "Das hat nicht geklappt. Fülle die Felder bitte selbst aus.")
             }
         }
     }
 
+    /// Keeps the original amount and the rate with the booking.
+    private var originalNote: String? {
+        guard let original, isForeign else { return nil }
+        let absolute = (try? original.isNegative ? original.negated() : original) ?? original
+        return String(localized: "Originalbetrag \(absolute.formatted()) · Kurs \(rateText)")
+    }
+
     private func save() {
+        if direction == .transfer {
+            guard let account, let targetAccountID, let value = AmountInput.parse(amountText), value > 0,
+                  let money = try? Money(value, currency: account.currency)
+            else { return }
+            if model.bookTransfer(money, from: account.id, to: targetAccountID, date: BankDate(date: date)) { dismiss() }
+            return
+        }
         guard let amount, let account else { return }
         let record = TransactionRecord(
             accountID: account.id,
             bookingDate: BankDate(date: date),
             amount: amount,
             counterpartyName: payee.trimmingCharacters(in: .whitespaces).isEmpty ? nil : payee,
-            categoryID: categoryID
+            categoryID: categoryID,
+            note: isForeign ? originalNote : nil
         )
         model.addTransaction(record)
         dismiss()

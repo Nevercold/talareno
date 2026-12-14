@@ -42,6 +42,9 @@ struct GroupExpenseEditor: View {
     @State private var foreignCurrency = false
     @State private var originalCode = "USD"
     @State private var rateText = ""
+    /// The rate follows the ECB reference rate until the user types their own.
+    @State private var rateIsAutomatic = true
+    @State private var rateDay: String?
     @State private var categoryKey: String?
     @State private var items: [ItemDraft] = []
     @State private var photoItem: PhotosPickerItem?
@@ -116,10 +119,17 @@ struct GroupExpenseEditor: View {
                     Toggle("Andere Währung", isOn: $foreignCurrency)
                     if foreignCurrency {
                         Picker("Bezahlt in", selection: $originalCode) {
-                            ForEach(["USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "JPY", "EUR"].filter { $0 != currency.code }, id: \.self) { Text($0).tag($0) }
+                            ForEach(model.exchangeRates.currencyCodes.filter { $0 != currency.code }, id: \.self) { Text($0).tag($0) }
                         }
-                        TextField("Kurs: 1 \(originalCode) = … \(currency.code)", text: $rateText)
-                            .monospacedDigit()
+                        TextField("Kurs: 1 \(originalCode) = … \(currency.code)", text: Binding(
+                            get: { rateText },
+                            set: { rateText = $0; rateIsAutomatic = false }
+                        ))
+                        .monospacedDigit()
+                        RateSourceNote(isAutomatic: rateIsAutomatic, day: rateDay) {
+                            rateIsAutomatic = true
+                            applyAutomaticRate()
+                        }
                         if let amount { LabeledContent("In \(currency.code)") { MoneyText(money: amount, showsSign: false, colorsIncome: false) } }
                     }
                     DatePicker("Datum", selection: $date, displayedComponents: .date)
@@ -160,6 +170,15 @@ struct GroupExpenseEditor: View {
                 }
             }
             .onAppear(perform: load)
+            .task(id: foreignCurrency) {
+                guard foreignCurrency else { return }
+                UserDefaults.standard.set(true, forKey: "usesForeignCurrency")
+                applyAutomaticRate()
+                await model.exchangeRates.refreshIfNeeded()
+                applyAutomaticRate()
+            }
+            .onChange(of: originalCode) { applyAutomaticRate() }
+            .onChange(of: date) { applyAutomaticRate() }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
                 Task { await scan(item) }
@@ -214,6 +233,16 @@ struct GroupExpenseEditor: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+
+    private func applyAutomaticRate() {
+        guard foreignCurrency, rateIsAutomatic, let source = Currency(code: originalCode) else { return }
+        if let found = model.exchangeRates.rate(from: source, to: currency, on: date) {
+            rateText = found.rate.formatted(.number.precision(.fractionLength(2...6)))
+            rateDay = found.day
+        } else {
+            rateDay = nil
         }
     }
 
@@ -277,6 +306,7 @@ struct GroupExpenseEditor: View {
             foreignCurrency = true
             originalCode = code
             rateText = expense.exchangeRate ?? ""
+            rateIsAutomatic = false
             amountText = Money(minorUnits: originalMinor, currency: source).amount.formatted(.number.precision(.fractionLength(0...2)))
         } else {
             amountText = expense.amount.amount.formatted(.number.precision(.fractionLength(0...2)))
