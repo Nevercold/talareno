@@ -505,6 +505,17 @@
         }
       }
     },
+    "Allgemein": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
     "Als Datei sichern oder teilen": {
       "localizations": {
         "en": {
@@ -658,6 +669,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "App Lock"
+          }
+        }
+      }
+    },
+    "App-Sperre ausschalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off app lock"
+          }
+        }
+      }
+    },
+    "App-Sperre einschalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on app lock"
           }
         }
       }
@@ -968,6 +999,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "For “Email for data protection matters”, enter your own email address. Finally, paste the certificate from step 1."
+          }
+        }
+      }
+    },
+    "Beispieldaten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample data"
           }
         }
       }
@@ -1513,16 +1554,6 @@
         }
       }
     },
-    "Daten": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Data"
-          }
-        }
-      }
-    },
     "Daten auf diesem Gerät behalten": {
       "localizations": {
         "en": {
@@ -1549,6 +1580,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove Data from This Device"
+          }
+        }
+      }
+    },
+    "Datenschutz": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
           }
         }
       }
@@ -2216,6 +2258,16 @@
         }
       }
     },
+    "Entsperren fehlgeschlagen. Versuche es erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocking failed. Please try again."
+          }
+        }
+      }
+    },
     "Entwurf": {
       "localizations": {
         "en": {
@@ -2356,12 +2408,12 @@
         }
       }
     },
-    "Fragt beim Öffnen nach Face ID, Touch ID oder dem Gerätecode.": {
+    "Fragt nach Face ID, Touch ID oder dem Gerätecode – beim Start und wenn Talareno länger als die gewählte Zeit im Hintergrund war.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asks for Face ID, Touch ID or your device passcode when opening."
+            "value": "Asks for Face ID, Touch ID or the device passcode – at launch and when Talareno was in the background for longer than the chosen time."
           }
         }
       }
@@ -2382,6 +2434,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leisure"
+          }
+        }
+      }
+    },
+    "Für Einladungen muss die iCloud-Synchronisation eingeschaltet sein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync must be on to invite people."
           }
         }
       }
@@ -3233,6 +3295,16 @@
         }
       }
     },
+    "Lädt …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading …"
+          }
+        }
+      }
+    },
     "Läuft mit Apple Intelligence vollständig auf deinem Gerät. Beträge stammen direkt aus deinen Daten; Formulierungen können trotzdem ungenau sein.": {
       "localizations": {
         "en": {
@@ -3399,6 +3471,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "To"
+          }
+        }
+      }
+    },
+    "Nach 1 Minute": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 1 Minute"
+          }
+        }
+      }
+    },
+    "Nach 1 Stunde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 1 Hour"
+          }
+        }
+      }
+    },
+    "Nach 15 Minuten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 15 Minutes"
+          }
+        }
+      }
+    },
+    "Nach 5 Minuten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 5 Minutes"
           }
         }
       }
@@ -3940,6 +4052,16 @@
         }
       }
     },
+    "Richte auf diesem Gerät einen Code ein, um die App-Sperre zu nutzen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up a passcode on this device to use the app lock."
+          }
+        }
+      }
+    },
     "Rückblick": {
       "localizations": {
         "en": {
@@ -4080,6 +4202,16 @@
         }
       }
     },
+    "Sofort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immediately"
+          }
+        }
+      }
+    },
     "Sonstige Einnahmen": {
       "localizations": {
         "en": {
@@ -4126,6 +4258,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saving failed: %@"
+          }
+        }
+      }
+    },
+    "Sperren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Require"
           }
         }
       }
@@ -4240,6 +4382,16 @@
         }
       }
     },
+    "Talareno entsperren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Talareno"
+          }
+        }
+      }
+    },
     "Talareno erkennt Abos und Verträge automatisch, sobald eine Zahlung mindestens dreimal regelmäßig vorkommt (jährliche ab zweimal).": {
       "localizations": {
         "en": {
@@ -4340,6 +4492,16 @@
         }
       }
     },
+    "Trinkgeld ist gerade nicht verfügbar. Versuch es später noch einmal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips are not available right now. Please try again later."
+          }
+        }
+      }
+    },
     "Trägt eine Ausgabe in dein erstes Konto ein. Die Kategorie wird automatisch vorgeschlagen.": {
       "localizations": {
         "en": {
@@ -4426,6 +4588,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activities"
+          }
+        }
+      }
+    },
+    "Unterstützen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
           }
         }
       }
@@ -5112,6 +5285,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens Talareno directly in quick entry."
+          }
+        }
+      }
+    },
+    "Über": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
           }
         }
       }

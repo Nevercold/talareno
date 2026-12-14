@@ -20,14 +20,20 @@ struct TalarenoApp: App {
                 .environment(model)
                 .environment(lock)
                 .overlay {
-                    if lock.isLocked || scenePhase != .active {
-                        PrivacyCover(showsUnlock: lock.isLocked && scenePhase == .active, unlock: { Task { await lock.unlock() } }, errorText: lock.lastError)
+                    // With the lock on, the app switcher snapshot shows the cover too.
+                    if lock.isLocked || (lock.isEnabled && scenePhase != .active) {
+                        PrivacyCover(showsUnlock: lock.isLocked && scenePhase == .active && !lock.isAuthenticating,
+                                     unlock: { Task { await lock.unlock() } }, errorText: lock.lastError)
                     }
                 }
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
-                    case .background: lock.lockIfEnabled()
+                    case .background: lock.enteredBackground()
+                    #if os(macOS)
+                    case .inactive: lock.enteredBackground()
+                    #endif
                     case .active:
+                        Task { await lock.becameActive() }
                         model.refresh()
                         model.consumePendingQuickEntry()
                         Task { await model.cloud.syncNow(); await model.bank.refreshAll(userInitiated: false) }
@@ -42,7 +48,7 @@ struct TalarenoApp: App {
                     WatchBridge.shared.activate()
                     #endif
                     model.cloud.startIfEnabled()
-                    if lock.isEnabled { lock.isLocked = true; await lock.unlock() }
+                    await lock.unlock()
                 }
         }
         .commands {
@@ -59,12 +65,9 @@ struct TalarenoApp: App {
 
         #if os(macOS)
         Settings {
-            NavigationStack {
-                SettingsView()
-            }
-            .environment(model)
-            .environment(lock)
-            .frame(minWidth: 480, minHeight: 420)
+            SettingsView()
+                .environment(model)
+                .environment(lock)
         }
         #endif
     }

@@ -138,7 +138,7 @@ struct GroupExpenseEditor: View {
                     }
                     Picker("Kategorie", selection: $categoryKey) {
                         Text("Keine").tag(String?.none)
-                        ForEach(GroupCategory.allCases) { Label($0.title, systemImage: $0.symbol).tag(String?.some($0.rawValue)) }
+                        ForEach(GroupCategory.allCases) { Text($0.title).tag(String?.some($0.rawValue)) }
                     }
                 }
 

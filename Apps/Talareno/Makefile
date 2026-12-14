@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema beta-info listing clean
+.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema beta-info listing feedback clean
 
 # App Store Connect API key (git-ignored): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, EXTERNAL
 -include Config/AppStoreConnect.local.mk
@@ -70,6 +70,11 @@ cloudkit-schema:
 
 ## TestFlight test information (description, feedback email, privacy policy), Beta App Review contact and notes,
 ## external group. REVIEW_CONTACT="First|Last|+49…|mail" (or in Config/AppStoreConnect.local.mk).
+## Newest TestFlight feedback (screenshots and crashes); crash logs land in .build/feedback.
+feedback:
+	@test -n "$(ASC_KEY_ID)" || { echo "feedback: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
+	swift scripts/testflight-feedback.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID) $(or $(COUNT),10)
+
 beta-info:
 	@test -n "$(ASC_KEY_ID)" || { echo "beta-info: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
 	REVIEW_CONTACT="$(REVIEW_CONTACT)" swift scripts/testflight-app-info.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID) \

@@ -109,7 +109,7 @@ struct NewGroupSheet: View {
                 Section {
                     TextField("Name", text: $name, prompt: Text("z. B. Mallorca 2027"))
                     Picker("Art", selection: $kind) {
-                        ForEach(GroupRecord.Kind.allCases, id: \.self) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                        ForEach(GroupRecord.Kind.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     Picker("Währung", selection: $currencyCode) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }

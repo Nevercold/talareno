@@ -69,7 +69,11 @@ final class CloudSync {
 
     /// Creates the invitation link for a group this user owns and remembers it locally.
     func createInvitation(for group: GroupRecord) async {
-        guard let model, let coordinator else { return }
+        guard let model else { return }
+        guard let coordinator else {
+            model.show("Für Einladungen muss die iCloud-Synchronisation eingeschaltet sein.", isError: true)
+            return
+        }
         do {
             let url = try await coordinator.createInvitation(groupID: group.id)
             var local = try model.database.groupLocal(group.id) ?? GroupLocal(groupID: group.id, myMemberID: nil, zoneOwnerName: nil)

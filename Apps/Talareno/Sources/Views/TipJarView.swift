@@ -12,7 +12,11 @@ struct TipJarView: View {
         "digital.wltr.talareno.tip.generous",
     ]
 
+    @State private var products: [Product] = []
+    @State private var loading = true
+    @State private var purchasing: String?
     @State private var thanked = false
+    @State private var failure: String?
 
     var body: some View {
         Form {
@@ -21,15 +25,31 @@ struct TipJarView: View {
                     .font(.callout)
             }
             Section {
-                StoreView(ids: Self.productIDs)
-                    .productViewStyle(.compact)
-                    .storeButton(.hidden, for: .cancellation)
-                    .onInAppPurchaseCompletion { _, result in
-                        if case let .success(.success(verification)) = result, case let .verified(transaction) = verification {
-                            await transaction.finish()
-                            thanked = true
+                if loading {
+                    HStack { ProgressView(); Text("Lädt …").foregroundStyle(.secondary) }
+                } else if products.isEmpty {
+                    Label("Trinkgeld ist gerade nicht verfügbar. Versuch es später noch einmal.", systemImage: "exclamationmark.circle")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(products, id: \.id) { product in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(product.displayName)
+                                if !product.description.isEmpty {
+                                    Text(product.description).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            Button(product.displayPrice) { buy(product) }
+                                .buttonStyle(.bordered)
+                                .disabled(purchasing != nil)
+                                .overlay { if purchasing == product.id { ProgressView() } }
                         }
                     }
+                }
+                if let failure {
+                    Text(verbatim: failure).font(.footnote).foregroundStyle(.secondary)
+                }
             }
             if thanked {
                 Section {
@@ -40,6 +60,29 @@ struct TipJarView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Talareno unterstützen")
+        .task { await load() }
+    }
+
+    private func load() async {
+        defer { loading = false }
+        let loaded = (try? await Product.products(for: Self.productIDs)) ?? []
+        products = loaded.sorted { $0.price < $1.price }
+    }
+
+    private func buy(_ product: Product) {
+        purchasing = product.id
+        failure = nil
+        Task {
+            defer { purchasing = nil }
+            do {
+                if case let .success(.verified(transaction)) = try await product.purchase() {
+                    await transaction.finish()
+                    thanked = true
+                }
+            } catch {
+                failure = error.localizedDescription
+            }
+        }
     }
 }
 

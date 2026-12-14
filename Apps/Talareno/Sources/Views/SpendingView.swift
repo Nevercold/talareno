@@ -119,6 +119,11 @@ struct SpendingView: View {
                     .accessibilityValue(discreet ? "verborgen" : row.money.formatted())
             }
             .chartXAxis(discreet ? .hidden : .automatic)
+            .chartYAxis {
+                AxisMarks(position: .leading) { _ in
+                    AxisValueLabel(horizontalSpacing: 8)
+                }
+            }
             .frame(height: CGFloat(max(rows.count, 3)) * 34)
             .accessibilityLabel("Ausgaben nach Kategorie")
             ForEach(rows) { row in
@@ -177,7 +182,7 @@ struct BudgetEditor: View {
                 Picker("Kategorie", selection: $draft.categoryID) {
                     Text("Bitte wählen").tag(UUID?.none)
                     ForEach(model.categories.filter { $0.kind == .expense }) { category in
-                        Label(category.displayName, systemImage: category.symbol).tag(UUID?.some(category.id))
+                        Text(category.displayName).tag(UUID?.some(category.id))
                     }
                 }
                 TextField("Betrag pro Monat", text: $draft.amountText, prompt: Text("z. B. 300"))

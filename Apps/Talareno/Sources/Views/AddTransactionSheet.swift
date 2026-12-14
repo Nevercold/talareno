@@ -145,7 +145,7 @@ struct AddTransactionSheet: View {
                     Picker("Kategorie", selection: $categoryID) {
                         Text("Automatisch").tag(UUID?.none)
                         ForEach(model.categories) { category in
-                            Label(category.displayName, systemImage: category.symbol).tag(UUID?.some(category.id))
+                            Text(category.displayName).tag(UUID?.some(category.id))
                         }
                     }
                 }
@@ -280,7 +280,7 @@ struct AccountEditor: View {
                     TextField("Name", text: $account.name, prompt: Text("z. B. Girokonto"))
                     Picker("Art", selection: $account.kind) {
                         ForEach(Account.Kind.allCases, id: \.self) { kind in
-                            Label(kind.title, systemImage: kind.symbol).tag(kind)
+                            Text(kind.title).tag(kind)
                         }
                     }
                     TextField("Bank", text: Binding(get: { account.bankName ?? "" }, set: { account.bankName = $0.isEmpty ? nil : $0 }))
