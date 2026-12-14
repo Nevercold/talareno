@@ -52,6 +52,25 @@ extension AppDatabase {
         }
     }
 
+    /// Sets the opening balance so that the computed balance equals the bank's booked balance.
+    /// Imports only reach back about 90 days, so without this the balance misses everything before.
+    @discardableResult
+    public func alignBalance(accountID: UUID, to bankBalance: Money) throws -> Bool {
+        try writer.write { db in
+            guard var account = try Account.fetchOne(db, key: accountID), account.currency == bankBalance.currency else { return false }
+            let sql = #"SELECT COALESCE(SUM(amountMinor), 0) FROM "transaction" WHERE accountID = ? AND currencyCode = ? AND isPending = 0"#
+            let sum = try Int64.fetchOne(db, sql: sql, arguments: [accountID, account.currencyCode]) ?? 0
+            let (opening, overflow) = bankBalance.minorUnits.subtractingReportingOverflow(sum)
+            guard !overflow else { throw MoneyError.overflow }
+            guard opening != account.openingBalanceMinor else { return false }
+            account.openingBalanceMinor = opening
+            account.updatedAt = Date()
+            try account.update(db)
+            try markDirty(db, type: "Account", id: accountID)
+            return true
+        }
+    }
+
     /// Moves transactions with the given import fingerprints from one account to another, keeping
     /// categories, notes and receipts. Used to split a bank link that used to import into one account.
     @discardableResult

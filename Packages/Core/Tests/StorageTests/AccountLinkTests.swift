@@ -56,3 +56,21 @@ import Testing
         #expect(summary.inserted == 0 && summary.duplicates == 1)
     }
 }
+
+@Suite struct BalanceAlignmentTests {
+    @Test func openingBalanceMakesUpForMissingHistory() throws {
+        let db = try AppDatabase.inMemory()
+        let account = Account(name: "N26")
+        try db.save(account)
+        let day = BankDate(year: 2027, month: 3, day: 10)!
+        try db.importTransactions([
+            ImportedTransaction(bookingDate: day, amount: Money(minorUnits: 2_996, currency: .eur), purpose: "in"),
+            ImportedTransaction(bookingDate: day, amount: Money(minorUnits: -500, currency: .eur), purpose: "offen", isPending: true),
+        ], into: account.id, source: .enableBanking)
+
+        #expect(try db.alignBalance(accountID: account.id, to: Money(minorUnits: 29_729, currency: .eur)))
+        #expect(try db.balance(accountID: account.id) == Money(minorUnits: 29_729, currency: .eur))
+        #expect(try !db.alignBalance(accountID: account.id, to: Money(minorUnits: 29_729, currency: .eur)))
+        #expect(try !db.alignBalance(accountID: account.id, to: Money(minorUnits: 100, currency: .usd)))
+    }
+}

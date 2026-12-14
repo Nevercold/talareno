@@ -259,6 +259,17 @@ final class BankConnector {
         for (accountID, imported) in batches {
             inserted += try model.importFromBank(imported, into: accountID).inserted
         }
+        // Match the bank's balance: history before the import window is in the opening balance.
+        // A failed balance call (rate limit, bank without balances) keeps the previous value.
+        var aligned = false
+        for uid in link.accountUIDs {
+            guard let accountID = accounts[uid],
+                  let balances = try? await client.balances(accountUID: uid, context: .background),
+                  let money = Balance.booked(in: balances)?.money
+            else { continue }
+            aligned = (try? model.database.alignBalance(accountID: accountID, to: money)) == true || aligned
+        }
+        if aligned { model.accountsDidChange() }
         return inserted
     }
 

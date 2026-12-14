@@ -174,6 +174,12 @@ final class AppModel {
         }
     }
 
+    /// After changes made directly in the database (e.g. balances aligned with the bank).
+    func accountsDidChange() {
+        cloud.localChangesDidHappen()
+        refresh()
+    }
+
     func deleteAccount(_ id: UUID) {
         perform { try database.deleteAccount(id: id) }
     }

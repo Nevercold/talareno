@@ -297,7 +297,11 @@ struct AccountEditor: View {
                         .keyboardType(.numbersAndPunctuation)
                         #endif
                 } footer: {
-                    Text("Kontostand vor dem ersten erfassten Umsatz. Negativ mit Minus, z. B. -120,00.")
+                    if account.bankIdentificationHash != nil {
+                        Text("Wird bei jedem Abruf so gesetzt, dass der Kontostand dem Saldo der Bank entspricht.")
+                    } else {
+                        Text("Kontostand vor dem ersten erfassten Umsatz. Negativ mit Minus, z. B. -120,00.")
+                    }
                 }
                 Section {
                     Toggle("In Gesamtsumme einbeziehen", isOn: $account.includeInTotal)

@@ -4716,6 +4716,16 @@
         }
       }
     },
+    "Wird bei jedem Abruf so gesetzt, dass der Kontostand dem Saldo der Bank entspricht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set on every refresh so that the balance matches the bank's."
+          }
+        }
+      }
+    },
     "Wird beim nächsten Abruf in einzelne Konten aufgeteilt": {
       "localizations": {
         "en": {
