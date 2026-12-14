@@ -35,6 +35,9 @@ struct TalarenoApp: App {
                     }
                 }
                 .task {
+                    #if os(iOS)
+                    WatchBridge.shared.activate()
+                    #endif
                     model.cloud.startIfEnabled()
                     if lock.isEnabled { lock.isLocked = true; await lock.unlock() }
                 }

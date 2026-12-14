@@ -156,6 +156,7 @@ final class AppModel {
 
     /// Pre-formatted, minimal data for widgets; only rewritten (and timelines reloaded) on change.
     func writeWidgetSnapshot() {
+        writeWatchPayload()
         let snapshot = WidgetSnapshot(
             updatedAt: Date(),
             balanceText: totalBalance?.formatted(),
