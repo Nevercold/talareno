@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
-.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema clean
+.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema beta-info listing clean
 
 # App Store Connect API key (git-ignored): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, EXTERNAL
 -include Config/AppStoreConnect.local.mk
 
 ARCHIVE_DIR := .build/archives
 BUNDLE_ID := digital.wltr.talareno
+LISTING_VERSION ?= 1.0
 EXTERNAL ?= 0
 
 ## Regenerates Talareno.xcodeproj from project.yml
@@ -66,3 +67,16 @@ tip-products:
 cloudkit-schema:
 	xcrun cktool validate-schema --team-id 7G26R64955 --container-id iCloud.digital.wltr.talareno --environment development --file Config/CloudKitSchema.ckdb
 	xcrun cktool import-schema --team-id 7G26R64955 --container-id iCloud.digital.wltr.talareno --environment development --file Config/CloudKitSchema.ckdb
+
+## TestFlight test information (description, feedback email, privacy policy), Beta App Review contact and notes,
+## external group. REVIEW_CONTACT="First|Last|+49…|mail" (or in Config/AppStoreConnect.local.mk).
+beta-info:
+	@test -n "$(ASC_KEY_ID)" || { echo "beta-info: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
+	REVIEW_CONTACT="$(REVIEW_CONTACT)" swift scripts/testflight-app-info.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) $(ASC_KEY_PATH) $(BUNDLE_ID) \
+		docs/AppStore/testflight-description.md moritz@wltr.digital
+
+## Fills the App Store listing (texts, categories, age rating, review notes) from docs/AppStore. Never submits.
+listing:
+	@test -n "$(ASC_KEY_ID)" || { echo "listing: no API key (Config/AppStoreConnect.local.mk)"; exit 1; }
+	VERSION=$(LISTING_VERSION) REVIEW_CONTACT="$(REVIEW_CONTACT)" swift scripts/appstore-metadata.swift $(ASC_KEY_ID) $(ASC_ISSUER_ID) \
+		$(ASC_KEY_PATH) $(BUNDLE_ID) docs/AppStore

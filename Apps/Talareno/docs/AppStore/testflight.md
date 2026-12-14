@@ -4,24 +4,26 @@ One section per locale. Written for testers, not developers.
 
 ## de-DE
 
-Erste Testversion von Talareno.
+Neu: Gruppen und Reisen, Bargeld, Fremdwährungen, Apple Watch und Englisch.
 
 Bitte ausprobieren:
-- Konto anlegen und einen Kontoauszug als CSV oder CAMT aus deinem Online-Banking importieren – oder unter Einstellungen „Beispieldaten laden“.
-- Übersicht mit Prognose zum Monatsende, erkannte Verträge und Abos, Budgets.
-- Belege zu einem Umsatz scannen oder als Foto hinzufügen.
+- Unter „Gruppen“ eine Reise anlegen, über Nachrichten einladen, Ausgaben eintragen (auch nach Belegpositionen) und mit dem Ausgleich begleichen.
+- Eine Ausgabe in einer anderen Währung erfassen – der Kurs wird automatisch eingetragen.
+- Ein Bargeldkonto anlegen: Abhebungen werden übernommen und nicht doppelt gezählt.
+- Konto anlegen und einen Kontoauszug als CSV oder CAMT importieren – oder unter Einstellungen „Beispieldaten laden“.
 - Sync zwischen iPhone und Mac über iCloud.
 
-Bekannte Einschränkungen: Bankverbindung über Enable Banking ist experimentell. Gruppen und Reisen fehlen noch.
+Bekannte Einschränkungen: Die Bankverbindung über Enable Banking ist experimentell und braucht ein eigenes Enable-Banking-Konto.
 
 ## en-US
 
-First test build of Talareno.
+New: groups and trips, cash, foreign currencies, Apple Watch and English.
 
 Please try:
+- Under “Groups”, create a trip, invite people via Messages, add expenses (also by receipt items) and settle up.
+- Record an expense in another currency – the rate is filled in automatically.
+- Add a cash account: withdrawals are moved into it and never counted twice.
 - Create an account and import a bank statement (CSV or CAMT) – or load sample data in Settings.
-- Overview with month-end forecast, detected contracts and subscriptions, budgets.
-- Scan or attach receipts to a transaction.
 - Sync between iPhone and Mac via iCloud.
 
-Known limitations: the Enable Banking connection is experimental. Groups and trips are not available yet.
+Known limitations: the Enable Banking connection is experimental and needs your own Enable Banking account.
