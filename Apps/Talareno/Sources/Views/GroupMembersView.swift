@@ -67,6 +67,7 @@ struct GroupMembersView: View {
                             }
                             .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
+                        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                         if detail.pot == nil {
                             Button("Reisekasse anlegen", systemImage: "eurosign.bank.building") {
                                 model.groupStore.addPot(to: groupID)
@@ -194,7 +195,14 @@ struct GroupMembersView: View {
         }
         .swipeActions {
             if member.id != detail.local?.myMemberID {
-                Button("Entfernen", role: .destructive) { memberToRemove = member }
+                if member.userRecordName == nil && member.publicKey == nil {
+                    // No app, nothing to revoke: remove right away (the row animates out for good).
+                    Button("Entfernen", role: .destructive) { Task { await model.groupStore.remove(member, from: detail) } }
+                } else {
+                    // Asks first; a destructive swipe would slide the row out and snap it back while the dialog shows.
+                    Button("Entfernen") { memberToRemove = member }
+                        .tint(.red)
+                }
             }
         }
     }
