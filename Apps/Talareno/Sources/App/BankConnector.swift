@@ -218,6 +218,10 @@ final class BankConnector {
             guard userInitiated || link.budget.canFetchInBackground(on: Date()) else { continue }
             do {
                 if link.needsSplit { try await split(&link, client: client) }
+                if let accounts = link.accounts, let model, try model.database.existingAccountIDs(among: accounts.values).isEmpty {
+                    problems.append(String(localized: "Die Konten von \(link.bankName) wurden in Talareno gelöscht. Verbinde die Bank erneut, um wieder Umsätze abzurufen."))
+                    continue
+                }
                 let legacy = link.targetAccountID
                 total += try await fetch(&link, client: client, days: legacy == nil ? 14 : 90, legacy: legacy)
                 link.targetAccountID = nil
@@ -259,31 +263,37 @@ final class BankConnector {
 
     /// Imports each bank account into its own Talareno account. With `legacy`, bookings that were merged
     /// into that account are first moved to the account they belong to (keeping categories and receipts).
+    /// Accounts deleted in Talareno are skipped; they come back only when the bank is connected again.
     private func fetch(_ link: inout Link, client: EnableBankingClient, days: Int, legacy: UUID? = nil) async throws -> Int {
         guard let model, let accounts = link.accounts else { return 0 }
         let from = Calendar.current.date(byAdding: .day, value: -days, to: link.lastFetch ?? Date())
         var batches: [(UUID, [ImportedTransaction])] = []
+        let linked = try model.database.existingAccountIDs(among: accounts.values)
         for uid in link.accountUIDs {
-            guard let accountID = accounts[uid] else { continue }
+            guard let accountID = accounts[uid], linked.contains(accountID) else { continue }
             let imported = try await client.transactions(accountUID: uid, from: from, context: .background).map { try $0.importedTransaction() }
             batches.append((accountID, imported))
         }
+        // Check again: an account may have been deleted while the requests were running.
+        let existing = try model.database.existingAccountIDs(among: linked)
+        batches.removeAll { !existing.contains($0.0) }
         if let legacy {
             for (accountID, imported) in batches {
                 try model.database.reassignTransactions(fingerprints: Set(imported.map(\.fingerprint)), from: legacy, to: accountID)
             }
         }
         link.budget.recordBackgroundFetch(on: Date())
-        link.lastFetch = Date()
         var inserted = 0
         for (accountID, imported) in batches {
             inserted += try model.importFromBank(imported, into: accountID).inserted
         }
+        // Only after everything is stored, so a failed import is fetched again from the same date.
+        link.lastFetch = Date()
         // Match the bank's balance: history before the import window is in the opening balance.
         // A failed balance call (rate limit, bank without balances) keeps the previous value.
         var aligned = false
         for uid in link.accountUIDs {
-            guard let accountID = accounts[uid],
+            guard let accountID = accounts[uid], existing.contains(accountID),
                   let balances = try? await client.balances(accountUID: uid, context: .background),
                   let money = Balance.booked(in: balances)?.money
             else { continue }
@@ -329,6 +339,9 @@ final class BankConnector {
     }
 
     static func describe(_ error: any Error) -> String {
+        if let code = AppDatabase.databaseErrorCode(error) {
+            return String(localized: "Die Umsätze konnten nicht gespeichert werden (Datenbankfehler \(code)).")
+        }
         guard let error = error as? BankingError else { return error.localizedDescription }
         switch error {
         case .keyNotFound: return String(localized: "Erzeuge zuerst einen Schlüssel und trage die Application-ID ein.")

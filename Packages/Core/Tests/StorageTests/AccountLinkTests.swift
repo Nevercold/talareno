@@ -40,6 +40,22 @@ import Testing
         #expect(try db.account(identificationHash: nil, iban: nil) == nil)
     }
 
+    @Test func existingAccountsLeaveOutDeletedButKeepArchived() throws {
+        let db = try AppDatabase.inMemory()
+        let kept = Account(name: "Giro"), deleted = Account(name: "Space")
+        var archived = Account(name: "Alt")
+        archived.isArchived = true
+        for account in [kept, deleted, archived] { try db.save(account) }
+        try db.deleteAccount(id: deleted.id)
+        #expect(try db.existingAccountIDs(among: [kept.id, deleted.id, archived.id]) == [kept.id, archived.id])
+
+        // Importing into the deleted account is what used to abort the whole bank refresh.
+        let error = #expect(throws: (any Error).self) {
+            try db.importTransactions([entry(-1_000, "REWE")], into: deleted.id, source: .enableBanking)
+        }
+        #expect(error.flatMap(AppDatabase.databaseErrorCode) != nil)
+    }
+
     @Test func reassignMovesOnlyMatchingFingerprints() throws {
         let db = try AppDatabase.inMemory()
         let merged = Account(name: "N26")

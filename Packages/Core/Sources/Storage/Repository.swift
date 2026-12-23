@@ -38,6 +38,19 @@ extension AppDatabase {
         }
     }
 
+    /// The given accounts that still exist, archived ones included. Bank links are stored outside the
+    /// database, so they can point to accounts the user (or another device) deleted in the meantime.
+    public func existingAccountIDs(among ids: some Collection<UUID>) throws -> Set<UUID> {
+        try writer.read { db in
+            Set(try Account.fetchAll(db, keys: Array(ids)).map(\.id))
+        }
+    }
+
+    /// SQLite's result code if the error came from the database. For messages without raw SQL.
+    public static func databaseErrorCode(_ error: any Error) -> Int? {
+        (error as? DatabaseError).map { Int($0.extendedResultCode.rawValue) }
+    }
+
     /// The account a bank account belongs to: by Enable Banking's stable hash, else by IBAN.
     public func account(identificationHash: String?, iban: String?) throws -> Account? {
         try writer.read { db in
