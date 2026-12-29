@@ -37,6 +37,8 @@ targets:
       - path: Shared
       - path: Resources
         excludes: ["Info.plist", "*.entitlements"]
+      # App icon for iOS, macOS and watchOS (Icon Composer)
+      - path: Icon/AppIcon.icon
     dependencies:
       - target: TalarenoWidgets
         embed: true
@@ -122,6 +124,7 @@ targets:
     sources:
       - path: Watch
         excludes: ["Info.plist"]
+      - path: Icon/AppIcon.icon
       - path: Shared/WatchPayload.swift
     dependencies:
       - sdk: SwiftUI.framework

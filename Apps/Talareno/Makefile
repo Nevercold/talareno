@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-.PHONY: project build test icon archive upload distribute status tip-products cloudkit-schema beta-info listing feedback clean
+.PHONY: project build test archive upload distribute status tip-products cloudkit-schema beta-info listing feedback clean
 
 # App Store Connect API key (git-ignored): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, EXTERNAL
 -include Config/AppStoreConnect.local.mk
@@ -21,10 +21,6 @@ build: project
 ## Runs the logic tests
 test:
 	cd ../../Packages/Core && swift test
-
-## Redraws the app icon
-icon:
-	swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
 
 ## Archives iOS and macOS with the team signed in to Xcode (registers App IDs/capabilities automatically)
 archive: project
