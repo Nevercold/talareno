@@ -1510,6 +1510,16 @@
         }
       }
     },
+    "Danksagungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acknowledgements"
+          }
+        }
+      }
+    },
     "Das Anmeldefenster konnte nicht geöffnet werden. Die Verknüpfung mit wltr.digital ist auf diesem Gerät noch nicht bestätigt – versuch es später erneut.": {
       "localizations": {
         "en": {
@@ -4478,6 +4488,16 @@
         }
       }
     },
+    "Support kontaktieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact Support"
+          }
+        }
+      }
+    },
     "Symbol": {
       "localizations": {
         "en": {
@@ -4518,6 +4538,16 @@
         }
       }
     },
+    "Talareno bewerten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate Talareno"
+          }
+        }
+      }
+    },
     "Talareno entsperren": {
       "localizations": {
         "en": {
@@ -4554,6 +4584,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Talareno is free, with no ads and no subscription. If the app helps you, you can support its development with a tip. It unlocks nothing – everything stays the same for everyone."
+          }
+        }
+      }
+    },
+    "Talareno nutzt diese Open-Source-Software. Danke an alle, die daran arbeiten!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talareno uses this open-source software. Thanks to everyone who works on it!"
           }
         }
       }

@@ -126,6 +126,10 @@ private struct DataSection: View {
 }
 
 private struct AboutSection: View {
+    #if os(macOS)
+    @State private var showsAcknowledgements = false
+    #endif
+
     var body: some View {
         Section {
             #if os(iOS)
@@ -136,9 +140,26 @@ private struct AboutSection: View {
             }
             #endif
             LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
+            Link("Talareno bewerten", destination: URL(string: "https://apps.apple.com/app/id6846884589?action=write-review")!)
+            Link("Support kontaktieren", destination: URL(string: "mailto:moritz@wltr.digital?subject=Talareno")!)
             Link("Datenschutzerklärung", destination: URL(string: "https://wltr.digital/de/rechtliches/datenschutz-talareno")!)
             Link("Nutzungsbedingungen", destination: URL(string: "https://wltr.digital/de/rechtliches/nutzungsbedingungen-talareno")!)
             Link("Quellcode (MPL-2.0)", destination: URL(string: "https://github.com/Nevercold/talareno")!)
+            #if os(macOS)
+            // The settings tabs have no navigation stack.
+            Button("Danksagungen") { showsAcknowledgements = true }
+                .sheet(isPresented: $showsAcknowledgements) {
+                    NavigationStack {
+                        AcknowledgementsView()
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { showsAcknowledgements = false } }
+                            }
+                    }
+                    .frame(width: 520, height: 460)
+                }
+            #else
+            NavigationLink("Danksagungen") { AcknowledgementsView() }
+            #endif
         } header: {
             Text("Über Talareno")
         }
